@@ -3,11 +3,12 @@
 #   1) smoke test on trial Track 1 (pipeline check only)
 #   2) real run: Track 1 train -> official scoring on dev
 # Submit from the repo root:  sbatch scripts/curc/starter_kit_track1.slurm
-# Fill in ACCOUNT (see `curc-quota` / your course allocation; `sacctmgr show assoc user=$USER`).
+# Account: list yours with `sacctmgr -p show associations user=$USER format=account,partition,qos`.
+# QoS must match the partition: aa100 -> gpu-normal (24h) / gpu-long; atesting_a100 -> gpu-testing (1h).
 #SBATCH --job-name=dico_a01_starter
-#SBATCH --account=REPLACE_ME
+#SBATCH --account=ucb-general
 #SBATCH --partition=aa100           # A100s; use atesting_a100 (max 1h) for a quick test
-#SBATCH --qos=normal
+#SBATCH --qos=gpu-normal
 #SBATCH --gres=gpu:1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
