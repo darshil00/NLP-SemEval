@@ -1,0 +1,14 @@
+# Project environment (Python 3.10–3.12). Install torch first if you need a specific CUDA build.
+numpy>=1.26,<2.2
+pandas>=2.2
+scikit-learn>=1.5
+torch>=2.4
+transformers>=4.48,<5
+accelerate>=1.0
+peft>=0.13
+sentencepiece
+protobuf
+optuna>=4.1
+tqdm
+matplotlib
+pytest

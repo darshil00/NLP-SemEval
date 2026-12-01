@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+dicoNLI/
+.env
+
+# macOS
+.DS_Store
+
+# Experiment artifacts (only results/log/*.jsonl is committed)
+results/runs/
+starter_kit/results/*
+!starter_kit/results/.gitkeep
+*.safetensors
+*.bin
+*.pt
+*.npy
+checkpoints/
+hf_cache/
+wandb/
+*.db
+
+# SLURM output
+slurm-*.out
+logs/
