@@ -33,13 +33,23 @@ scancel <jobid>
   - `aa100` → `--qos=gpu-normal` (or `gpu-long` for long jobs)
   - `atesting_a100` → `--qos=gpu-testing`
   - `acompile` / CPU partitions → `compile` / `cpu-normal`
+- **Specify the GPU type in GRES** on `aa100`, otherwise sbatch warns and defaults to 40GB: `--gres=gpu:a100-40gb:1` or `--gres=gpu:a100_80gb:1` (spelled exactly as CURC prints it).
 - Partitions: `aa100` (A100), `ami100` (AMD MI100, needs a ROCm torch build), `atesting_a100` (quick tests, 1 h max).
 - Interactive GPU session: `sinteractive --partition=atesting_a100 --qos=gpu-testing --gres=gpu:1 --time=00:30:00`
 
-## Findings (fill in)
-- Account / allocation name: ucb-general
-- Typical queue wait on aa100:
-- A0.1 smoke test result:
-- A0.1 bert-base Track 1 dev scores (F1w / SoftCons / HardCons):
-- Runtime per epoch:
+## Findings
+- Account / allocation name: ucb-general (QoS available: gpu-normal, gpu-long, gpu-testing, compile, cpu-*)
+- Typical queue wait on aa100: (fill in)
+- A0.1 job 36691277 (2026-12-01) ran successfully; outputs in `/scratch/alpine/$USER/dico_runs/a01_<jobid>/`.
+- A0.1 bert-base-uncased, Track 1 train -> dev (lr 3e-5, bs 32, 3 epochs, max_len 64, seed 42). The starter kit scores dev after every epoch:
+
+  | Epoch | Weighted F1 | SoftCons | HardCons |
+  |---|---|---|---|
+  | 1 | 0.479 | 0.621 | 0.495 |
+  | 2 | 0.614 | 0.773 | 0.632 |
+  | 3 | 0.630 | 0.758 | 0.643 |
+- Runtime per epoch: (fill in from the log)
 - Gotchas:
+  - QoS must match the partition (`aa100` needs `gpu-normal`).
+  - Give the GRES type (`gpu:a100-40gb:1`).
+  - The starter kit evaluates on dev every epoch. That's fine for exploration, but **picking an epoch by dev score is tuning on our test set**. `dico/train.py` (D1.1) must early-stop on the grouped val split instead.

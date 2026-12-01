@@ -9,7 +9,7 @@
 #SBATCH --account=ucb-general
 #SBATCH --partition=aa100           # A100s; use atesting_a100 (max 1h) for a quick test
 #SBATCH --qos=gpu-normal
-#SBATCH --gres=gpu:1
+#SBATCH --gres=gpu:a100-40gb:1    # GRES type is required on aa100 (or gpu:a100_80gb:1)
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4

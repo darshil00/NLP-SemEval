@@ -9,8 +9,8 @@ Plan: `PLAN.md`. Rules for humans and their Claude instances: `CLAUDE.md`.
 ## CP0: Onboarding and cluster familiarization
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
-| A0.1 | Run the provided starter kit on the CURC cluster (trial smoke test, then Track 1 train→dev); write `notes/cluster_howto.md` | Aditya | todo | | A0.2 | Scripts in `scripts/curc/` |
-| A0.2 | Repo setup: TRACKER, CLAUDE.md, .gitignore, `dico/` skeleton, notes, CURC scripts | Aditya | review | setup/infra | | |
+| A0.1 | Run the provided starter kit on the CURC cluster (trial smoke test, then Track 1 train→dev); write `notes/cluster_howto.md` | Aditya | done | cp0/a01-results | A0.2 | Job 36691277. bert-base dev: F1w .630 / Soft .758 / Hard .643. Runbook updated |
+| A0.2 | Repo setup: TRACKER, CLAUDE.md, .gitignore, `dico/` skeleton, notes, CURC scripts | Aditya | done | setup/infra (#2), fix/curc-qos (#3) | | |
 | A0.3 | Local env (uv, Python 3.12); read the starter kit; run it locally on Track 1 with bert-base (MPS or CPU) and compare with A0.1 | Darshil | todo | | A0.2 | The starter kit has no MPS support; record what is needed |
 | A0.4 | Local env; Track 1 data-exploration notebook (labels, phrase lengths, lexical overlap per label, singleton-artifact check) | Tanay | todo | | A0.2 | Put it in `dico/analysis/` |
 
@@ -71,6 +71,6 @@ Plan: `PLAN.md`. Rules for humans and their Claude instances: `CLAUDE.md`.
 | 2026-12-01 | The NEGATIVE_OTHER singleton artifact is not exploited; it is reported in the paper. |
 
 ## Standup (one line per person per day; newest first)
-- 2026-12-01 Aditya: setup PR open (`setup/infra`); next is A0.1 on CURC.
+- 2026-12-01 Aditya: setup merged (#2, #3). A0.1 done on CURC (bert-base dev F1w .630 / Soft .758 / Hard .643). Next: A1.1–A1.3.
 - 2026-12-01 Tanay:
 - 2026-12-01 Darshil:
