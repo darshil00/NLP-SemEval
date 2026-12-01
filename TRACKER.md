@@ -17,9 +17,9 @@ Plan: `PLAN.md`. Rules for humans and their Claude instances: `CLAUDE.md`.
 ## CP1: Shared infrastructure
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
-| A1.1 | Finalize `dico/data.py` (grouped split, pair index) and its tests | Aditya | todo | | A0.2 | First version is in the setup PR |
-| A1.2 | Finalize `dico/evaluate.py` (official scorer wrapper, JSONL logging) | Aditya | todo | | A0.2 | First version is in the setup PR |
-| A1.3 | E0 baselines: majority, random, lexical logistic regression | Aditya | todo | | A1.1, A1.2 | |
+| A1.1 | Finalize `dico/data.py` (grouped split, pair index) and its tests | Aditya | done | setup/infra | A0.2 | grouped_split: 2586 train / 456 val rows, no pair overlap |
+| A1.2 | Finalize `dico/evaluate.py` (official scorer wrapper, JSONL logging) | Aditya | done | setup/infra | A0.2 | `python -m dico.evaluate --pred ... --who ... --exp ... --model ...` |
+| A1.3 | E0 baselines: majority, random, lexical logistic regression | Aditya | review | cp1/e0-baselines | A1.1, A1.2 | Lexical LR dev: F1w .606 / Soft .805 / Hard .621 (close to bert-base) |
 | D1.1 | `dico/train.py`: HF fine-tuning with seeds, MPS/CUDA, saved probabilities, early stopping on the grouped val split; SLURM template | Darshil | todo | | A0.1, A1.1 | |
 | D1.2 | `dico/predict.py`: CSV and `.npy` probability outputs | Darshil | todo | | D1.1 | |
 | T1.1 | `dico/decode.py`: joint pair decoding plus argmax fallback; tests (Rev round-trip, SoftCons = 1 on reversible pairs) | Tanay | todo | | A1.1 | |
@@ -71,6 +71,7 @@ Plan: `PLAN.md`. Rules for humans and their Claude instances: `CLAUDE.md`.
 | 2026-12-01 | The NEGATIVE_OTHER singleton artifact is not exploited; it is reported in the paper. |
 
 ## Standup (one line per person per day; newest first)
+- 2026-12-01 Aditya (pm): E0 done (`dico/baselines.py`). Lexical LR nearly matches bert-base, and EQUIV vs. NEG is the hard distinction. Next: E2 once T1.1 decode.py lands.
 - 2026-12-01 Aditya: setup merged (#2, #3). A0.1 done on CURC (bert-base dev F1w .630 / Soft .758 / Hard .643). Next: A1.1–A1.3.
 - 2026-12-01 Tanay:
 - 2026-12-01 Darshil:
