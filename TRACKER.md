@@ -46,6 +46,16 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 |----|------|-------|--------|-------------|------------|-------|
 | ALL6 | Page limit, typos, citations, consistent numbers, clean repo, attribution grep, submit | all | todo | | Report | |
 
+## Review notes (open items)
+Reviewers add items here, addressed to the owner. The owner ticks `[x]` when an item is done or answered, with a short reply after "→". Each item stays until it is ticked.
+
+### C2 review: Qwen2.5 LLM member (#6), by Aditya, 2026-12-02 → for Tanay
+Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full suite), including the real Qwen tokenizer check. The leakage rules all hold: training uses only the grouped train part, the epoch is picked on val, dev is read only after the model is fixed, and few-shot examples come from train only.
+- [ ] **Versions:** `llm_lora.py` needs transformers ≥ 4.56 (`from_pretrained(dtype=...)`, `logits_to_keep`). The C3 PR raises the minimum in `requirements.txt` and caps `peft<1.0`. If the CURC env has an older transformers, reinstall: `pip install -r requirements.txt`.
+- [ ] **Cluster load:** `scripts/run_llm.sh` submits about 68 separate jobs, each asking for 3 h on `aa100` (6 tune, 6 LoRA, 8 zero-shot, 48 few-shot), which is a lot of queueing before Dec 7. Suggestion: run all prompt variants and seeds in one job per model size, so the model loads once, and request about `--time=00:30:00` for prompt jobs.
+- [ ] **Paper caveat:** "Reverse" as the BACKWARD answer word (because "Backward" is two tokens) could bias zero-shot predictions. Mention it in Limitations; the `letters_*` variants act as the control.
+- [ ] **Tracker:** C2 is still `review`, but #6 is merged. Mark it done and track the CURC runs under R2.
+
 ## Decisions
 | Date | Decision |
 |------|----------|
