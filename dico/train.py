@@ -6,7 +6,7 @@ Planned CLI:
 Writes dev predictions CSV + probabilities .npy, then calls dico.evaluate.score_and_log.
 Device: cuda > mps > cpu.
 
-Owner: Darshil (D1.1). Status: stub; see TRACKER.md.
+Owner: Darshil (C1). Status: stub; see TRACKER.md.
 """
 
 from __future__ import annotations

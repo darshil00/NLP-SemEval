@@ -7,7 +7,7 @@ Planned API:
         log p_a(L) + log p_b(REV(L)); set a=L, b=REV(L). Rows not in any pair keep argmax.
 Never use 'row has no partner' as a signal (see CLAUDE.md).
 
-Owner: Tanay (T1.1). Status: stub; see TRACKER.md.
+Owner: Aditya (C3). Status: stub; see TRACKER.md.
 """
 
 from __future__ import annotations
