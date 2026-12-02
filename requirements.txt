@@ -5,7 +5,7 @@ scikit-learn>=1.5
 torch>=2.4
 transformers>=4.56,<5   # dico.llm_lora uses from_pretrained(dtype=...) and logits_to_keep
 accelerate>=1.0
-peft>=0.13
+peft>=0.13,<1.0   # peft 1.0 drops support for transformers<5.6
 sentencepiece
 protobuf
 optuna>=4.1
