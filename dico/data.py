@@ -109,3 +109,29 @@ def pair_index(df: pd.DataFrame) -> list[tuple[int, int]]:
         if set(dirs) == {"original", "flipped"}:
             out.append((dirs["original"], dirs["flipped"]))
     return out
+
+
+# ---------------------------------------------------------------- run folders
+RUNS_DIR = REPO_ROOT / "results" / "runs"
+
+
+def load_dev_unlabeled() -> pd.DataFrame:
+    """Dev rows with the label columns removed. Decoding and ensembling use this, so they
+    cannot read dev labels even by accident."""
+    return load_split("dev").drop(columns=["label", "label_id"])
+
+
+def val_part() -> pd.DataFrame:
+    """The grouped validation part of train (rows in val_probs.npy order)."""
+    return grouped_split(load_split("train"), val_frac=0.15, seed=42)[1]
+
+
+def write_predictions(df: pd.DataFrame, label_ids, out_dir: Path, name: str = "dev.csv") -> Path:
+    """Write a submission CSV (instance_id,label) to out_dir/name."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / name
+    pd.DataFrame(
+        {"instance_id": df["instance_id"].to_numpy(), "label": [ID2LABEL[int(i)] for i in label_ids]}
+    ).to_csv(path, index=False)
+    return path

@@ -29,3 +29,4 @@ wandb/
 # SLURM output
 slurm-*.out
 logs/
+results/analysis/

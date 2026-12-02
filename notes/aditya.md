@@ -36,3 +36,38 @@ Template:
   - Per-label F1: FORWARD 0.75, BACKWARD 0.73, EQUIVALENCE 0.45, NEGATIVE_OTHER 0.38. The direction labels are easy, because length and coverage asymmetry gives them away. EQUIVALENCE vs. NEGATIVE_OTHER is the hard part: 42 of 174 gold EQUIVALENCE items were predicted NEGATIVE_OTHER, and 28 of 106 NEGATIVE_OTHER items were predicted EQUIVALENCE.
   - Lexical LR probabilities are saved (`results/runs/E0_lexical_lr_s42/dev_probs.npy`) for E2 (joint decoding).
 - **External resources used:** none.
+
+### 2026-12-02: C3 decoding, ensemble and analysis tools; first E2 result
+- **What / why:** Built the tools that turn any run folder into the paper's E2/E5 numbers, tables and error analysis, and tested them on E0 before the encoder and LLM runs exist.
+  - `dico/decode.py`: joint pair decoding.
+  - `dico/ensemble.py`: weights chosen on grouped val.
+  - `dico/analysis/{make_tables,errors,data_stats}.py`.
+  - E0 now also writes `val_probs.npy` and `config.json` (run contract).
+- **Command / config:** `python -m dico.decode --run results/runs/E0_lexical_lr_s42`. Decoding uses all 4 labels per pair: argmax over L of log p_a(L) + log p_b(REV(L)).
+- **Result (dev, lexical LR):**
+
+  | Decoding | F1w | SoftCons | HardCons |
+  |---|---|---|---|
+  | argmax | 0.606 | 0.805 | 0.621 |
+  | joint | 0.608 | 0.877 | 0.653 |
+
+  - 28 of 277 pairs changed; inconsistent pairs went from 54 to 34.
+  - **All 34 remaining inconsistencies are NEG/NEG pairs**, which official SoftCons counts as inconsistent.
+- **Observations / surprises:**
+  - **Joint decoding can only raise HardCons.** A pair that is fully correct under argmax is already consistent, so it's never changed. This is tested, and it's a nice point for the paper.
+  - **The remaining SoftCons gap is entirely NEG/NEG**, so the EQ-vs-NEG confusion is the bottleneck for consistency too.
+  - **Error analysis on E0 (joint):**
+    - Confusion is now perfectly symmetric for FWD/BWD (145/145 correct).
+    - EQ is confused with NEG 42×, and NEG is predicted EQ 28×.
+    - F1 is lowest on low-overlap pairs (0.52 vs. 0.66 mid, 0.64 high) and on long pairs (9+ tokens: 0.52).
+    - Example error: "a black and white photo" / "a monochrome photograph" (EQ predicted FWD). Paraphrase without word overlap is where a lexical model fails, so encoders should help here.
+  - **Dataset fact (`data_stats.py`):** all 478 train and 106 dev NEG rows are singletons, and no non-NEG row is. That confirms the artifact; it is only reported, never used. Mean phrase length is about 3 tokens. For FWD, text1 is longer than text2 (3.48 vs. 2.40 tokens), which explains why direction is easy for the lexical model.
+  - **Contract detail:** E0 LR's `val_probs.npy` comes from the model fit on the grouped train part, while its dev model is the full-train refit that was originally logged. LR is not an E5 ensemble member.
+- **Review of C2 (Tanay, #6):**
+  - The leakage rules and the contract are respected.
+  - Suggestions:
+    - Raise the transformers floor to ≥4.56 (done in this PR).
+    - Batch the prompt runs: about 68 separate 3-hour jobs is a lot of queueing.
+    - Note "Reverse" as the BWD answer word in Limitations.
+    - Mark C2 done.
+- **External resources used:** none.

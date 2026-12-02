@@ -16,8 +16,8 @@ This file is read automatically by Claude Code for **all three team members** (A
 
 ## Start of every session
 1. `git pull` (or rebase your branch on `main`).
-2. Read `TRACKER.md`. Find your user's tasks (owner column) and check the dependencies of the current checkpoint.
-3. When you start a task, set its status to `doing`. When you finish, set it to `done` and add a one-line note. **Edit only your own rows and your own standup line.**
+2. Read `TRACKER.md`. Find your user's tasks (owner column) and check the dependencies of the current phase. Check **Review notes (open items)** for unticked items addressed to your user, and tell them about those items before starting new work.
+3. When you start a task, set its status to `doing`. When you finish, set it to `done` and add a one-line note. **Edit only your own rows and your own standup line.** Exceptions: a reviewer may add items under Review notes, and the owner ticks their own review items.
 
 ## Attribution (hard rule)
 - **Never add Claude attribution anywhere.** No `Co-Authored-By: Claude ...` trailer and no "Generated with Claude Code" footer, in commits, PRs, code comments, notes or the paper.

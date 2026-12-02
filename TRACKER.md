@@ -23,7 +23,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 |----|------|-------|--------|-------------|------------|-------|
 | C1 | Encoder pipeline: `dico/train.py` + `dico/predict.py` (cross-encoder, val-F1 model selection, MPS/CUDA, seeds, consistency loss `--consistency_loss λ` with paired batches, `--optuna N`, `--train_frac`), SLURM template + run script, tests | Darshil | todo | | merged code | Covers E1, E3, E6, E7 |
 | C2 | LLM member: `dico/llm_lora.py` (Qwen2.5 LoRA classifier; zero/few-shot prompting with answer-word probabilities; `--prompt_variant` for the ablation), SLURM template, tests | Tanay | review | c2/llm-member (#6) | merged code | Covers E4 + prompt ablation. Code and tests written, tests pass locally; not yet run on CURC, no dev score logged yet |
-| C3 | Decoding + ensemble + analysis: `dico/decode.py` (joint pair decoding), `dico/ensemble.py` (val-weighted averaging), `analysis/make_tables.py`, `analysis/errors.py`, `analysis/data_stats.py`; E0 also saves `val_probs.npy`; tests | Aditya | todo | | merged code | Covers E2, E5, tables, error analysis |
+| C3 | Decoding + ensemble + analysis: `dico/decode.py` (joint pair decoding), `dico/ensemble.py` (val-weighted averaging), `analysis/make_tables.py`, `analysis/errors.py`, `analysis/data_stats.py`; E0 also saves `val_probs.npy`; tests | Aditya | review | c3/decode-ensemble-analysis | merged code | Covers E2, E5, tables, error analysis. Done and tested on E0: joint decoding on lexical LR, Soft .805→.877, Hard .621→.653. Also bumps transformers ≥4.56 (needed by llm_lora) |
 | C-exit | `pytest` passes; each task runs end-to-end locally on a small model and logs a dev score | all | todo | | C1, C2, C3 | |
 
 ## Runs phase: training and benchmarking only (ends in results freeze)
@@ -46,6 +46,16 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 |----|------|-------|--------|-------------|------------|-------|
 | ALL6 | Page limit, typos, citations, consistent numbers, clean repo, attribution grep, submit | all | todo | | Report | |
 
+## Review notes (open items)
+Reviewers add items here, addressed to the owner. The owner ticks `[x]` when an item is done or answered, with a short reply after "→". Each item stays until it is ticked.
+
+### C2 review: Qwen2.5 LLM member (#6), by Aditya, 2026-12-02 → for Tanay
+Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full suite), including the real Qwen tokenizer check. The leakage rules all hold: training uses only the grouped train part, the epoch is picked on val, dev is read only after the model is fixed, and few-shot examples come from train only.
+- [ ] **Versions:** `llm_lora.py` needs transformers ≥ 4.56 (`from_pretrained(dtype=...)`, `logits_to_keep`). The C3 PR raises the minimum in `requirements.txt` and caps `peft<1.0`. If the CURC env has an older transformers, reinstall: `pip install -r requirements.txt`.
+- [ ] **Cluster load:** `scripts/run_llm.sh` submits about 68 separate jobs, each asking for 3 h on `aa100` (6 tune, 6 LoRA, 8 zero-shot, 48 few-shot), which is a lot of queueing before Dec 7. Suggestion: run all prompt variants and seeds in one job per model size, so the model loads once, and request about `--time=00:30:00` for prompt jobs.
+- [ ] **Paper caveat:** "Reverse" as the BACKWARD answer word (because "Backward" is two tokens) could bias zero-shot predictions. Mention it in Limitations; the `letters_*` variants act as the control.
+- [ ] **Tracker:** C2 is still `review`, but #6 is merged. Mark it done and track the CURC runs under R2.
+
 ## Decisions
 | Date | Decision |
 |------|----------|
@@ -57,6 +67,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 | 2026-12-01 | Joint decoder keeps all 4 labels for paired rows (3-label restriction would leak via partner existence); its test asserts consistency for pairs decoded to EQ/FWD/BWD, and NEG/NEG pairs are counted and reported. |
 
 ## Standup (one line per person per day; newest first)
+- 2026-12-02 Aditya: C3 code done (decode, ensemble, make_tables, errors, data_stats, tests); PR c3/decode-ensemble-analysis. E2 on E0 LR logged. Reviewed C2 (#6): looks correct; suggestions sent to Tanay. Next: R3 once C1/C2 runs land.
 - 2026-12-01 Aditya (pm): E0 done (`dico/baselines.py`). Lexical LR nearly matches bert-base, and EQUIV vs. NEG is the hard distinction. Next: E2 once T1.1 decode.py lands.
 - 2026-12-01 Aditya: setup merged (#2, #3). A0.1 done on CURC (bert-base dev F1w .630 / Soft .758 / Hard .643). Next: A1.1–A1.3.
 - 2026-12-02 Tanay: C2 code, tests and SLURM scripts written; local val-only smoke runs on Qwen2.5-0.5B. PR #6 open. Next: R2 on CURC (tune → lora, prompt, fewshot).
