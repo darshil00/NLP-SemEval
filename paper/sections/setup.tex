@@ -1,0 +1,21 @@
+% D5.1 draft (Darshil). Numbers in brackets are placeholders to be filled from results/log and config.json files.
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Data and splits.}
+We use Track~1 (English) only. The training file has 3{,}042 rows: 1{,}282 reversible pairs in both directions plus 478 NEGATIVE\_OTHER rows without a reversed partner. The development file (660 rows) is our held-out test set and is never used for training, early stopping, hyperparameter search, model selection or ensemble weights. All of these use a validation split of the training data: 15\% of source pairs, stratified by label and grouped by \texttt{pair\_id}, so that neither direction of a pair appears on both sides (2{,}586 training and 456 validation rows; fixed seed). We do not train on PhrasIS or any copy of it.
+
+\paragraph{Metrics.}
+We report the official weighted F1, SoftCons and HardCons from the shared-task scorer, called through a single wrapper that also writes a log line for every run. All tables are generated from these logs. Main-table configurations are reported as mean $\pm$ standard deviation over three seeds.
+
+\paragraph{Hyperparameters.}
+Encoders use a maximum length of 64 tokens, weight decay 0.01, warmup 6\% of the steps, dropout 0.1, and gradient clipping 1.0. Defaults are learning rate $2\times10^{-5}$, batch size 32 and up to 5 epochs; the epoch is selected on validation weighted F1. For the two best encoders we run an Optuna (TPE) search over learning rate ($10^{-5}$--$5\times10^{-5}$, log scale), number of epochs (3--6) and batch size (16 or 32) with validation weighted F1 as the objective; the best configuration is then retrained with three seeds. The consistency weight is $\lambda=[\ldots]$. % TODO: fill after E3.
+
+\paragraph{Learning curve.}
+We train on 25\%, 50\% and 100\% of the training pairs, sampling whole pairs (and unpaired rows at the same rate) from the training part of the split. % TODO: only if E7 is run.
+
+\paragraph{Compute.}
+Encoder experiments were run on single A100 GPUs of the CU Boulder Alpine cluster. % TODO: add total GPU-hours from the SLURM logs.
+
+\paragraph{Disclosure of external resources.}
+We use the pretrained checkpoints \texttt{bert-base-uncased}, \texttt{roberta-base}, \texttt{roberta-large}, \texttt{microsoft/deberta-v3-base}, \texttt{microsoft/deberta-v3-large} and \texttt{answerdotai/ModernBERT-base} from the Hugging Face Hub. % TODO(Tanay): add Qwen2.5 checkpoints.
