@@ -30,3 +30,6 @@ wandb/
 slurm-*.out
 logs/
 results/analysis/
+
+# LaTeX build output (tectonic -X compile main.tex --outdir build)
+paper/build/

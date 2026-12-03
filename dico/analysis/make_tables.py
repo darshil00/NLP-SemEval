@@ -55,7 +55,7 @@ def summarize(df: pd.DataFrame) -> pd.DataFrame:
 
 def fmt(mean: float, sd: float, n: int, latex: bool) -> str:
     if np.isnan(mean):
-        return "–"
+        return "--" if latex else "–"
     if n < 2 or np.isnan(sd):
         return f"{mean:.3f}"
     return f"${mean:.3f}_{{\\pm {sd:.3f}}}$" if latex else f"{mean:.3f} ± {sd:.3f}"
@@ -71,7 +71,7 @@ def wide(agg: pd.DataFrame, latex: bool) -> pd.DataFrame:
             r = g[g["decoding"] == dec]
             for m in METRICS:
                 row[f"{dec} {SHORT[m]}"] = (fmt(r[f"{m}_mean"].iloc[0], r[f"{m}_std"].iloc[0], int(r["n"].iloc[0]),
-                                                latex) if len(r) else "–")
+                                                latex) if len(r) else ("--" if latex else "–"))
         out.append(row)
     if not out:
         return pd.DataFrame()

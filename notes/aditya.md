@@ -71,3 +71,24 @@ Template:
     - Note "Reverse" as the BWD answer word in Limitations.
     - Mark C2 done.
 - **External resources used:** none.
+
+### 2026-12-03: A5.0 paper scaffold, references, bootstrap, C-exit check
+- **C-exit check (C1 → C3):** `python -m dico.train --model distilroberta-base --epochs 1 --no_log` on the full data wrote val/dev probabilities of shape (456,4)/(660,4); `dico.decode` and `dico.ensemble` (with E0 LR) ran on it without changes. One epoch is undertrained (val F1w 0.255), so the scores mean nothing; the folders were deleted and nothing was logged.
+- **Paired bootstrap** (`dico/analysis/bootstrap.py`, 1000 resamples, a reversible pair is one resampling unit, NEG rows are single units). E0 lexical LR, joint − argmax on dev:
+
+  | Metric | Δ | 95% CI |
+  |---|---|---|
+  | F1w | +0.002 | [−0.008, +0.013] |
+  | SoftCons | +0.072 | [+0.044, +0.105] |
+  | HardCons | +0.033 | [+0.014, +0.054] |
+
+  Joint decoding improves both consistency metrics significantly at no cost in F1. The full-sample metrics match the official scorer exactly (tested).
+- **Figure:** `dico/analysis/figures.py` plots F1w vs. SoftCons per system with an arrow from argmax to joint (`paper/figures/acc_vs_cons.pdf`).
+- **Literature, for Related Work and the bib** (all entries in `paper/custom.bib`, copied from ACL Anthology/arXiv/doi.org exports):
+  - The data's lineage is iSTS (SemEval-2016 Task 2), whose chunk relations EQUI/SPE1/SPE2 correspond to EQ/FWD/BWD, then PhrasIS.
+  - The organizers' pilot is "Assessing Logical Coherence of LLMs via Fine-Grained NLI" (LREC 2026). The task page calls it "Assessing Logical Consistency in Fine-Grained NLI"; the Anthology title is the former.
+  - SemEval-2024 Task 2 (NLI4CT-P) is the closest earlier SemEval task to score consistency.
+  - Li et al. (2019) is the precedent for our consistency loss.
+- **SemEval system-paper guidelines:** ≤5 pages plus references; title "Team at SemEval-2027 Task 2: …"; self-contained task description; "focus more on results and analysis"; report ablations and baselines. The task page also requires disclosing all external models, prompts and data, and whether models are open-weight.
+- **Data examples noticed while drafting:** ("of people", "of six people") and ("Living room or den", "Living room") are both labeled FWD in train. The first looks reversed, so it's a candidate for the `noise` error category.
+- **External resources used:** distilroberta-base (C-exit check only, not reported).

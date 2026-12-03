@@ -1,0 +1,13 @@
+% A5.1 (Aditya). Inputs: `python -m dico.analysis.errors --run <best run> --decoding joint`
+% (confusion matrix, F1 by overlap and length bucket, inconsistent pairs, errors_sample.csv).
+% Hand-labeled error categories (one per sampled error, column `category`):
+%   paraphrase    paraphrase with little or no lexical overlap
+%   specificity   direction of specificity / hypernymy misjudged (FWD vs BWD vs EQ)
+%   eq_vs_related related but not equivalent, or equivalent but judged unrelated (EQ <-> NEG)
+%   quantity      quantifier, number or negation
+%   knowledge     needs world knowledge
+%   noise         gold label looks wrong
+\section{Analysis}
+\label{sec:analysis}
+TODO (Aditya): confusion matrix, overlap/length buckets, error categories, what joint decoding
+fixes and what it cannot (NEG/NEG pairs).
