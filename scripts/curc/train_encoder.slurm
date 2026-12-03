@@ -17,7 +17,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
-#SBATCH --time=01:30:00
+#SBATCH --time=00:30:00   # base encoders take ~3-10 min; short requests start sooner (backfill). Override with --time=
 #SBATCH --output=logs/%x_%j.out
 
 set -euo pipefail
