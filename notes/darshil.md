@@ -9,3 +9,10 @@ Template:
 - **Result:** (log line in `results/log/darshil.jsonl`)
 - **Observations / surprises:**
 - **External resources used:** (models, datasets; must be disclosed in the paper)
+
+### 2026-12-02: C1 encoder pipeline (code only, no experiments yet)
+- **What / why:** `dico/train.py` (cross-encoder fine-tuning, per-epoch val weighted-F1 model selection, `--consistency_loss`, `--optuna`, `--train_frac`), `dico/predict.py` (checkpoint -> contract files), `scripts/curc/train_encoder.slurm`, `scripts/run_encoders.sh`, `tests/test_train.py`.
+- **Design choices:** dev is predicted once after the best-val epoch is restored, never used for selection. Paired batching only when lambda > 0 (pairs are units, unpaired rows get CE only; "no partner" is never used as a signal). Loss = [sum CE + lambda * sum symKL over pairs] / n_rows. Optuna: TPE over lr 1e-5..5e-5 (log), epochs 3..6, batch {16,32}, objective = best-epoch val F1w; then retrains with the best params.
+- **Command / config:** local CPU smoke only (tiny offline BERT in tests; `google/bert_uncased_L-2_H-128_A-2`, 64 rows). Branch c1/encoder-pipeline.
+- **Result:** no dev score logged yet (needs CURC runs, R1). 7 train tests pass; full suite ok except 6 `tests/test_llm.py` failures on Windows (WinError 123: the model path is embedded in the run-folder name), not C1 code.
+- **External resources used (to disclose):** planned encoders BERT-base (bert-base-uncased), RoBERTa-base/large, DeBERTa-v3-base/large (microsoft), ModernBERT-base (answerdotai); tiny test models google/bert_uncased_L-2_H-128_A-2 (smoke only, not in results).
