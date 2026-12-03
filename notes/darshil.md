@@ -23,3 +23,7 @@ Template:
 
 ### 2026-12-02: D5.1 draft sections
 - **What / why:** drafted `paper/sections/system.tex` and `paper/sections/setup.tex` from the code while waiting for CURC. No numbers; TODO markers for the LLM paragraph (Tanay), the decoding paragraph (Aditya), lambda, compute hours and the E7 paragraph.
+
+### 2026-12-03: E1 first submission failed (all six jobs, 3-7 s)
+- **What happened:** smoke test (job 36739036, bert-base, 1 epoch) ran on cuda in 2m38s. The six E1 jobs (36739083-88) died at startup: `module load miniforge` failed, the `|| module load anaconda` fallback is unknown on Alpine, `set -e` stopped the job. Intermittent, since the same line worked for the smoke test.
+- **Fix:** retry loop around `module load miniforge` in `scripts/curc/train_encoder.slurm`. `llm.slurm` and `starter_kit_track1.slurm` use the same pattern (Tanay/Aditya may want the same fix).
