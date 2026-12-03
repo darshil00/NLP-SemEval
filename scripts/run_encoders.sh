@@ -15,8 +15,10 @@ SUBMIT="sbatch scripts/curc/train_encoder.slurm"
 MODELS="bert-base-uncased roberta-base roberta-large microsoft/deberta-v3-base microsoft/deberta-v3-large answerdotai/ModernBERT-base"
 SEEDS="42 43 44"
 HP="--lr ${LR:-2e-5} --epochs ${EPOCHS:-5} --batch_size ${BS:-32}"
-# large models: smaller lr and longer time limit
-LARGE_TIME="--time=03:00:00"
+# Short time limits start sooner (backfill). Estimates on one A100: base ~3-10 min, large ~10-30 min
+# per run (5 epochs). Adjust after checking `sacct` Elapsed of the E1 runs.
+LARGE_TIME="--time=01:00:00"
+E6_TIME="--time=${E6_HOURS:-2}:00:00"   # Optuna: 12 trials x 3-6 epochs, a few runs in one job
 
 case $STEP in
 e1)
@@ -26,7 +28,7 @@ e1)
   done ;;
 e6)
   for m in "${BEST1:?set BEST1}" "${BEST2:?set BEST2}"; do
-    $SUBMIT $LARGE_TIME --model $m --seed 42 --exp E6 --optuna 12
+    $SUBMIT $E6_TIME --model $m --seed 42 --exp E6 --optuna 12
   done ;;
 final)
   for m in "${BEST1:?set BEST1}" "${BEST2:?set BEST2}"; do

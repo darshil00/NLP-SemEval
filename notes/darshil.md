@@ -27,3 +27,6 @@ Template:
 ### 2026-12-03: E1 first submission failed (all six jobs, 3-7 s)
 - **What happened:** smoke test (job 36739036, bert-base, 1 epoch) ran on cuda in 2m38s. The six E1 jobs (36739083-88) died at startup: `module load miniforge` failed, the `|| module load anaconda` fallback is unknown on Alpine, `set -e` stopped the job. Intermittent, since the same line worked for the smoke test.
 - **Fix:** retry loop around `module load miniforge` in `scripts/curc/train_encoder.slurm`. `llm.slurm` and `starter_kit_track1.slurm` use the same pattern (Tanay/Aditya may want the same fix).
+
+### 2026-12-03: tighter SLURM time limits
+- E1 jobs were waiting on QOSGrpGRES; requested limits cut from 1.5 h / 3 h to 30 min (base) / 1 h (large) so the scheduler can backfill them. E6 gets `E6_HOURS` (default 2 h). Re-check against `sacct` Elapsed once E1 finishes.
