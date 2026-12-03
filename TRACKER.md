@@ -36,6 +36,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 ## Report (writing starts after results freeze)
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
+| A5.0 | Paper scaffold: `paper/main.tex` (ACL style), `paper/custom.bib` (25 verified refs), section stubs; Task and Data draft (`data.tex`); decoding paragraph in `system.tex`; bootstrap CIs and acc-vs-consistency figure | Aditya | review | a5/paper-scaffold | | Results/Analysis prose waits for results freeze |
 | T5.1 | Introduction and Related Work (incl. bibliography) | Tanay | todo | | R1–R3 | |
 | D5.1 | System and Experimental Setup; code README + fresh-clone reproduction check | Darshil | doing | d5/setup-draft | R1–R3 | |
 | A5.1 | Results and Analysis | Aditya | todo | | R1–R3 | |
@@ -64,10 +65,11 @@ Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full s
 | 2026-12-01 | No Claude attribution in commits, PRs or docs. |
 | 2026-12-01 | The NEGATIVE_OTHER singleton artifact is not exploited; it is reported in the paper. |
 | 2026-12-01 | Coding re-split into one task per person (C1 Darshil, C2 Tanay, C3 Aditya), all sharing the run-output contract in `PLAN.md` (`val_probs.npy`, `dev_probs.npy`, `dev.csv`, `config.json`). After coding only runs remain. |
+| 2026-12-03 | Paper lives in the repo: `paper/main.tex` + sections in `paper/sections/`, references only in `paper/custom.bib` (copy BibTeX from ACL Anthology/arXiv, never from memory). 5-page limit (SemEval system-paper rules); Overleaf can import the folder. |
 | 2026-12-01 | Joint decoder keeps all 4 labels for paired rows (3-label restriction would leak via partner existence); its test asserts consistency for pairs decoded to EQ/FWD/BWD, and NEG/NEG pairs are counted and reported. |
 
 ## Standup (one line per person per day; newest first)
-- 2026-12-03 Aditya: C3 merged (#7), marked done. Waiting on C1 (Darshil) and R2 runs (Tanay) for R3; meanwhile drafting the Task and Data section from `data_stats.py`.
+- 2026-12-03 Aditya: C3 merged (#7), marked done. C-exit check: a local distilroberta run from `dico.train` decodes and ensembles fine. A5.0 PR a5/paper-scaffold: paper scaffold + bib (Tanay: refs for Related Work are in `custom.bib`), Task and Data draft, decoding paragraph in `system.tex` (Darshil: please check), bootstrap CIs (E0 LR joint vs argmax: Soft +.072 [.044, .105], Hard +.033 [.014, .054]). Next: R3 when runs land.
 - 2026-12-02 Aditya: C3 code done (decode, ensemble, make_tables, errors, data_stats, tests); PR c3/decode-ensemble-analysis. E2 on E0 LR logged. Reviewed C2 (#6): looks correct; suggestions sent to Tanay. Next: R3 once C1/C2 runs land.
 - 2026-12-01 Aditya (pm): E0 done (`dico/baselines.py`). Lexical LR nearly matches bert-base, and EQUIV vs. NEG is the hard distinction. Next: E2 once T1.1 decode.py lands.
 - 2026-12-01 Aditya: setup merged (#2, #3). A0.1 done on CURC (bert-base dev F1w .630 / Soft .758 / Hard .643). Next: A1.1–A1.3.
