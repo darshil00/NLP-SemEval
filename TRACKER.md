@@ -29,7 +29,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 ## Runs phase: training and benchmarking only (ends in results freeze)
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
-| R1 | E1 six encoders × 1 seed → E6 Optuna on best two → final configs × 3 seeds; E3 consistency loss on/off on best encoder × 3 seeds; E7 learning curve (stretch) | Darshil | todo | | C1 | |
+| R1 | E1 six encoders × 1 seed → E6 Optuna on best two → final configs × 3 seeds; E3 consistency loss on/off on best encoder × 3 seeds; E7 learning curve (stretch) | Darshil | doing | | C1 | CURC env being set up; next: smoke test, then E1 |
 | R2 | E4 zero-shot and few-shot prompting; LoRA Qwen2.5-1.5B and 7B × 3 seeds; prompt ablation | Tanay | todo | | C2 | |
 | R3 | E2 joint decoding on every run; E5 ensemble; tables; error analysis (~30 hand-labeled errors) and figures | Aditya | todo | | C3, R1, R2 | |
 
@@ -37,7 +37,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
 | T5.1 | Introduction and Related Work (incl. bibliography) | Tanay | todo | | R1–R3 | |
-| D5.1 | System and Experimental Setup; code README + fresh-clone reproduction check | Darshil | doing | | R1–R3 | |
+| D5.1 | System and Experimental Setup; code README + fresh-clone reproduction check | Darshil | doing | d5/setup-draft | R1–R3 | |
 | A5.1 | Results and Analysis | Aditya | todo | | R1–R3 | |
 | ALL5 | Abstract, Conclusion, Limitations, Ethics; cross-proofread | all | todo | | above | |
 

@@ -20,3 +20,6 @@ Template:
 ### 2026-12-02: C1 follow-up (CURC prep)
 - **What / why:** added `scripts/curc/download_models.sh` (pre-fetch the six encoders to `/scratch/alpine/$USER/hf_cache` on a login/compile node) and `REPRODUCE.md` (draft for D5.1). C1 merged as #8; the `llm_lora` Windows path fix went in with it.
 - **Observations:** tests need transformers 4.57.x (`<5` pin); under 5.x the tiny-Qwen tokenizer test fixture breaks.
+
+### 2026-12-02: D5.1 draft sections
+- **What / why:** drafted `paper/sections/system.tex` and `paper/sections/setup.tex` from the code while waiting for CURC. No numbers; TODO markers for the LLM paragraph (Tanay), the decoding paragraph (Aditya), lambda, compute hours and the E7 paragraph.
