@@ -115,3 +115,20 @@ def test_predict_reloads_checkpoint(tiny_model, tmp_path):
     assert np.load(out / "val_probs.npy").shape == (456, 4)
     assert np.load(out / "dev_probs.npy").shape == (660, 4)
     assert np.allclose(np.load(out / "dev_probs.npy").sum(1), 1, atol=1e-5)
+
+
+def test_pick_best_ranks_by_val_f1_and_skips_non_baseline(tmp_path):
+    from dico.pick_best import collect
+
+    def make(name, **cfg):
+        d = tmp_path / name
+        d.mkdir()
+        (d / "config.json").write_text(json.dumps(cfg))
+
+    make("E1_a_s42", model="a", val_weighted_f1=0.60, best_epoch=3)
+    make("E1_b_s42", model="b", val_weighted_f1=0.72, best_epoch=4)
+    make("E1_c_s42", model="c", val_weighted_f1=0.99, smoke=8)                    # smoke run: skipped
+    make("E1_d_s42_cl0.5", model="d", val_weighted_f1=0.90, consistency_loss=0.5)  # not a baseline: skipped
+    make("E1_e_s43", model="e", val_weighted_f1=0.95)                              # other seed: skipped
+    rows = collect("E1", 42, runs_dir=tmp_path)
+    assert [r["model"] for r in rows] == ["b", "a"]

@@ -30,3 +30,7 @@ Template:
 
 ### 2026-12-03: tighter SLURM time limits
 - E1 jobs were waiting on QOSGrpGRES; requested limits cut from 1.5 h / 3 h to 30 min (base) / 1 h (large) so the scheduler can backfill them. E6 gets `E6_HOURS` (default 2 h). Re-check against `sacct` Elapsed once E1 finishes.
+
+### 2026-12-03: batched launcher for E6 / final / E3
+- **What / why:** GPU jobs wait on the QOSGrpGRES cap, so each separate job costs a queue wait. Added `scripts/curc/train_batch.slurm` (runs the lines of a plan file one after another in one job, a failing run does not stop the rest), `dico/pick_best.py` (best encoders by validation F1 only), and `run_encoders.sh final|e3` now submit one batch job per model (3 seeds each).
+- **Design note for the analysis:** the E3 "off" arm is the final E1 runs of the best encoder (same hyperparameters, lambda 0), so only the "on" arm (3 seeds) is trained under exp E3. make_tables needs to pair E3 with those E1 runs.
