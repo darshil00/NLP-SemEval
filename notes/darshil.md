@@ -16,3 +16,7 @@ Template:
 - **Command / config:** local CPU smoke only (tiny offline BERT in tests; `google/bert_uncased_L-2_H-128_A-2`, 64 rows). Branch c1/encoder-pipeline.
 - **Result:** no dev score logged yet (needs CURC runs, R1). 7 train tests pass; full suite ok except 6 `tests/test_llm.py` failures on Windows (WinError 123: the model path is embedded in the run-folder name), not C1 code.
 - **External resources used (to disclose):** planned encoders BERT-base (bert-base-uncased), RoBERTa-base/large, DeBERTa-v3-base/large (microsoft), ModernBERT-base (answerdotai); tiny test models google/bert_uncased_L-2_H-128_A-2 (smoke only, not in results).
+
+### 2026-12-02: C1 follow-up (CURC prep)
+- **What / why:** added `scripts/curc/download_models.sh` (pre-fetch the six encoders to `/scratch/alpine/$USER/hf_cache` on a login/compile node) and `REPRODUCE.md` (draft for D5.1). C1 merged as #8; the `llm_lora` Windows path fix went in with it.
+- **Observations:** tests need transformers 4.57.x (`<5` pin); under 5.x the tiny-Qwen tokenizer test fixture breaks.
