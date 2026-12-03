@@ -316,7 +316,7 @@ def run_prompt(args, tr, val, device, dtype):
 
 def model_label(args) -> str:
     """Unique name per configuration, so make_tables never mixes two settings."""
-    name = args.model.rstrip("/").split("/")[-1].lower()
+    name = Path(args.model).name.lower()
     if args.mode == "lora":
         return f"{name}-lora"
     return f"{name}-prompt-{args.prompt_variant}-k{args.shots}"

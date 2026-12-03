@@ -21,7 +21,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
-| C1 | Encoder pipeline: `dico/train.py` + `dico/predict.py` (cross-encoder, val-F1 model selection, MPS/CUDA, seeds, consistency loss `--consistency_loss λ` with paired batches, `--optuna N`, `--train_frac`), SLURM template + run script, tests | Darshil | todo | | merged code | Covers E1, E3, E6, E7 |
+| C1 | Encoder pipeline: `dico/train.py` + `dico/predict.py` (cross-encoder, val-F1 model selection, MPS/CUDA, seeds, consistency loss `--consistency_loss λ` with paired batches, `--optuna N`, `--train_frac`), SLURM template + run script, tests | Darshil | review | c1/encoder-pipeline | merged code | Covers E1, E3, E6, E7. Code + 9 tests done, smoke-run locally on CPU; no CURC run or dev score yet |
 | C2 | LLM member: `dico/llm_lora.py` (Qwen2.5 LoRA classifier; zero/few-shot prompting with answer-word probabilities; `--prompt_variant` for the ablation), SLURM template, tests | Tanay | review | c2/llm-member (#6) | merged code | Covers E4 + prompt ablation. Code and tests written, tests pass locally; not yet run on CURC, no dev score logged yet |
 | C3 | Decoding + ensemble + analysis: `dico/decode.py` (joint pair decoding), `dico/ensemble.py` (val-weighted averaging), `analysis/make_tables.py`, `analysis/errors.py`, `analysis/data_stats.py`; E0 also saves `val_probs.npy`; tests | Aditya | review | c3/decode-ensemble-analysis | merged code | Covers E2, E5, tables, error analysis. Done and tested on E0: joint decoding on lexical LR, Soft .805→.877, Hard .621→.653. Also bumps transformers ≥4.56 (needed by llm_lora) |
 | C-exit | `pytest` passes; each task runs end-to-end locally on a small model and logs a dev score | all | todo | | C1, C2, C3 | |
@@ -72,4 +72,5 @@ Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full s
 - 2026-12-01 Aditya: setup merged (#2, #3). A0.1 done on CURC (bert-base dev F1w .630 / Soft .758 / Hard .643). Next: A1.1–A1.3.
 - 2026-12-02 Tanay: C2 code, tests and SLURM scripts written; local val-only smoke runs on Qwen2.5-0.5B. PR #6 open. Next: R2 on CURC (tune → lora, prompt, fewshot).
 - 2026-12-01 Tanay:
+- 2026-12-02 Darshil: C1 code, tests, SLURM and run script done on c1/encoder-pipeline; full pytest passes (57). Also fixed a Windows-only path bug in llm_lora (separate commit). Next: PR, then R1 once CURC is ready.
 - 2026-12-01 Darshil:
