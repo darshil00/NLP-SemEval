@@ -23,7 +23,14 @@
 set -euo pipefail
 
 module purge
-module load miniforge 2>/dev/null || module load anaconda
+# `module load miniforge` failed intermittently when many jobs started at once (the old
+# `|| module load anaconda` fallback does not exist on Alpine), so retry and show the real error.
+for i in 1 2 3 4 5; do
+  module load miniforge && break
+  echo "module load miniforge failed (attempt $i), retrying in 15 s" >&2
+  sleep 15
+done
+command -v conda >/dev/null || { echo "conda not available after retries" >&2; exit 1; }
 export CONDA_ENVS_PATH=/projects/$USER/software/conda_envs
 conda activate dico
 
