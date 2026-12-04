@@ -38,3 +38,7 @@ Template:
 ### 2026-12-04: run_encoders.sh option-order bug + per-size partition options
 - **Bug:** `run_encoders.sh` put `--time=...` AFTER the script name (`sbatch scripts/curc/train_encoder.slurm --time=... --model ...`). Slurm passes everything after the script name to the script, so `--time` would reach `dico.train` as an unrecognized argument and kill every large-model / E6 / final / E3 / E7 job. It went unnoticed because the E1 jobs died earlier on the module problem. Fixed: sbatch options now precede the script path.
 - **New:** `OPTS_BASE` / `OPTS_LARGE` env vars add sbatch options (e.g. `--partition=al40 --gres=gpu:l40:1`) per model size, so base and large models can go to different GPU partitions.
+
+### 2026-12-04: CURC GPU queue estimates (no Colab)
+- **Why:** `sbatch --test-only` for a 30 min, 1-GPU job estimated starts of aa100 Dec 6 10:44, artxpro6000 Dec 6 15:36 (1g.24gb slice) / 17:37 (full GPU), ah200 Dec 9-10, al40 Dec 20; the A100 MIG slice request failed ("allocation failure"). gh200 (ARM) and ami100 (AMD) cannot run our x86 CUDA environment. We stay on CURC; looking at the partitions' free GPUs (`sinfo ... gresused`) to choose where to submit.
+- **Code:** added `dico/pick_best.py` (best encoders by VALIDATION F1) with a test; `train.py` enables bf16 autocast only on compute capability >= 8.

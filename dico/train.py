@@ -166,7 +166,8 @@ def train_one(model_name: str, tr: pd.DataFrame, val: pd.DataFrame, *, seed: int
     ]
     opt = torch.optim.AdamW(groups, lr=lr)
     sched = get_linear_schedule_with_warmup(opt, int(warmup_pcrt * total), total)
-    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    # native bf16 needs compute capability >= 8 (A100/L40/H200); a T4 would only emulate it, slowly
+    use_bf16 = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
 
     best = {"f1": -1.0, "epoch": -1, "state": None}
     history = []
