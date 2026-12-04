@@ -1,0 +1,49 @@
+{
+  "exp": "E1",
+  "model": "bert-base-uncased",
+  "seed": 43,
+  "lr": 2e-05,
+  "epochs": 5,
+  "batch_size": 32,
+  "max_length": 64,
+  "wd": 0.01,
+  "warmup_pcrt": 0.06,
+  "dropout": 0.1,
+  "consistency_loss": 0.0,
+  "train_frac": 1.0,
+  "n_train": 2586,
+  "n_val": 456,
+  "best_epoch": 5,
+  "val_weighted_f1": 0.6537123221734823,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.3618531889385648,
+      "val_weighted_f1": 0.4034727013478159
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.0531468994823503,
+      "val_weighted_f1": 0.521985194134919
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.7859104334572216,
+      "val_weighted_f1": 0.5900573281145239
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6073683916050711,
+      "val_weighted_f1": 0.6445135336047431
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5147491928971843,
+      "val_weighted_f1": 0.6537123221734823
+    }
+  ],
+  "optuna": null,
+  "smoke": 0,
+  "device": "cuda",
+  "dev_model": "trained on grouped train part only"
+}

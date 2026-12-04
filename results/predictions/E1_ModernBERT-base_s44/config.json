@@ -1,0 +1,49 @@
+{
+  "exp": "E1",
+  "model": "answerdotai/ModernBERT-base",
+  "seed": 44,
+  "lr": 2e-05,
+  "epochs": 5,
+  "batch_size": 32,
+  "max_length": 64,
+  "wd": 0.01,
+  "warmup_pcrt": 0.06,
+  "dropout": 0.1,
+  "consistency_loss": 0.0,
+  "train_frac": 1.0,
+  "n_train": 2586,
+  "n_val": 456,
+  "best_epoch": 4,
+  "val_weighted_f1": 0.7520158913330723,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.2570833100212946,
+      "val_weighted_f1": 0.6112485659989902
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7363390337537836,
+      "val_weighted_f1": 0.6553373943488979
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.41187732859894083,
+      "val_weighted_f1": 0.7386474250656089
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.19493058224979007,
+      "val_weighted_f1": 0.7520158913330723
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.08427840535655434,
+      "val_weighted_f1": 0.7464766062055823
+    }
+  ],
+  "optuna": null,
+  "smoke": 0,
+  "device": "cuda",
+  "dev_model": "trained on grouped train part only"
+}

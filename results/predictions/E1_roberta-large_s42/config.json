@@ -1,0 +1,49 @@
+{
+  "exp": "E1",
+  "model": "roberta-large",
+  "seed": 42,
+  "lr": 2e-05,
+  "epochs": 5,
+  "batch_size": 32,
+  "max_length": 64,
+  "wd": 0.01,
+  "warmup_pcrt": 0.06,
+  "dropout": 0.1,
+  "consistency_loss": 0.0,
+  "train_frac": 1.0,
+  "n_train": 2586,
+  "n_val": 456,
+  "best_epoch": 5,
+  "val_weighted_f1": 0.7129635650329298,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.3682344386607042,
+      "val_weighted_f1": 0.24934094438738405
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.262418958875868,
+      "val_weighted_f1": 0.4701833272929779
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.0047766014381692,
+      "val_weighted_f1": 0.6155931250173706
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6481562433419404,
+      "val_weighted_f1": 0.6900090744805124
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4575633976930453,
+      "val_weighted_f1": 0.7129635650329298
+    }
+  ],
+  "optuna": null,
+  "smoke": 0,
+  "device": "cuda",
+  "dev_model": "trained on grouped train part only"
+}
