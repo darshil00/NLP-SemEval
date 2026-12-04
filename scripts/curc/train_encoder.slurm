@@ -22,17 +22,18 @@
 
 set -euo pipefail
 
-module purge
-# `module load miniforge` failed intermittently when many jobs started at once (the old
-# `|| module load anaconda` fallback does not exist on Alpine), so retry and show the real error.
-for i in 1 2 3 4 5; do
-  module load miniforge && break
-  echo "module load miniforge failed (attempt $i), retrying in 15 s" >&2
-  sleep 15
-done
-command -v conda >/dev/null || { echo "conda not available after retries" >&2; exit 1; }
-export CONDA_ENVS_PATH=/projects/$USER/software/conda_envs
-conda activate dico
+module purge 2>/dev/null || true
+# The miniforge module is missing on some compute nodes ("unknown module"), so fall back to the
+# conda env's own python, which does not need the module.
+ENV=/projects/$USER/software/conda_envs/dico
+if module load miniforge 2>/dev/null && command -v conda >/dev/null; then
+  export CONDA_ENVS_PATH=/projects/$USER/software/conda_envs
+  conda activate dico
+else
+  echo "miniforge module unavailable on $(hostname); using $ENV/bin directly"
+  export PATH=$ENV/bin:$PATH
+fi
+python -c "import torch, transformers; print('python', __import__('sys').executable, '| torch', torch.__version__, '| transformers', transformers.__version__)"
 
 export HF_HOME=/scratch/alpine/$USER/hf_cache
 export TOKENIZERS_PARALLELISM=false

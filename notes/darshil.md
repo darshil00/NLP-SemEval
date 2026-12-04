@@ -30,3 +30,7 @@ Template:
 
 ### 2026-12-03: tighter SLURM time limits
 - E1 jobs were waiting on QOSGrpGRES; requested limits cut from 1.5 h / 3 h to 30 min (base) / 1 h (large) so the scheduler can backfill them. E6 gets `E6_HOURS` (default 2 h). Re-check against `sacct` Elapsed once E1 finishes.
+
+### 2026-12-04: E1 failed again (jobs 36762490-95, ~80 s)
+- **What happened:** the retry loop from 12-03 did not help: `module load miniforge` was "unknown" on the compute nodes these jobs landed on, every attempt, then `conda not available after retries`. The smoke test had landed on a node that has the module. So the module is missing on some aa100 nodes, not intermittent.
+- **Fix:** `train_encoder.slurm` tries the module once, otherwise puts `/projects/$USER/software/conda_envs/dico/bin` on PATH and uses that python; it prints torch/transformers versions first so an env problem fails fast. Same change on the batch launcher.
