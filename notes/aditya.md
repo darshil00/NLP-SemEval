@@ -92,3 +92,17 @@ Template:
 - **SemEval system-paper guidelines:** ≤5 pages plus references; title "Team at SemEval-2027 Task 2: …"; self-contained task description; "focus more on results and analysis"; report ablations and baselines. The task page also requires disclosing all external models, prompts and data, and whether models are open-weight.
 - **Data examples noticed while drafting:** ("of people", "of six people") and ("Living room or den", "Living room") are both labeled FWD in train. The first looks reversed, so it's a candidate for the `noise` error category.
 - **External resources used:** distilroberta-base (C-exit check only, not reported).
+
+### 2026-12-03: A5.2 report drafts that don't depend on results
+- **What / why:** the R1/R2 runs hadn't produced results yet, so I wrote every part of the paper that doesn't need encoder or LLM numbers.
+  - **Mine and joint:**
+    - task figure (`paper/figures/task.tex`, TikZ);
+    - Limitations;
+    - Ethics and Disclosure, covering what the task page requires: model licenses checked on the HF API (BERT, ModernBERT and Qwen2.5 are Apache-2.0; RoBERTa and DeBERTa-v3 are MIT), no API models, no PhrasIS;
+    - appendix with the hyperparameter table and the prompts, generated verbatim from `dico.llm_lora.instruction()`.
+  - **Drafts for owners**, marked `% DRAFT for <owner>`:
+    - Introduction and Related Work, for Tanay;
+    - the LLM paragraph in System and the LLM hyperparameter paragraph in Setup, for Tanay and Darshil.
+- **Observations:**
+  - **Page budget is tight.** Sections 1–5 already take about 3.5 pages, and Results and Analysis need about 1.5–2. Expect to trim Setup, which repeats the split description from Task and Data, and Related Work, or move the hyperparameter details to the appendix.
+  - **The course AI-assistance statement is left as a team TODO** in `ethics.tex`.
