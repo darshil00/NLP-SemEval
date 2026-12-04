@@ -14,6 +14,7 @@
 #SBATCH --qos=gpu-normal
 #SBATCH --gres=gpu:a100-40gb:1
 #SBATCH --nodes=1
+#SBATCH --exclude=c3gpu-c2-u1,c3gpu-c2-u3
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
@@ -22,14 +23,10 @@
 
 set -euo pipefail
 
-module purge
-module load miniforge 2>/dev/null || module load anaconda
-export CONDA_ENVS_PATH=/projects/$USER/software/conda_envs
-conda activate dico
 
-export HF_HOME=/scratch/alpine/$USER/hf_cache
+export HF_HOME=/projects/$USER/hf_cache
 export TOKENIZERS_PARALLELISM=false
 cd "$SLURM_SUBMIT_DIR"
 
 nvidia-smi
-python -u -m dico.llm_lora "$@"
+/projects/$USER/software/conda_envs/dico/bin/python -u -m dico.llm_lora "$@"
