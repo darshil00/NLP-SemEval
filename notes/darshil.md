@@ -38,3 +38,32 @@ Template:
 ### 2026-12-04: run_encoders.sh option-order bug + per-size partition options
 - **Bug:** `run_encoders.sh` put `--time=...` AFTER the script name (`sbatch scripts/curc/train_encoder.slurm --time=... --model ...`). Slurm passes everything after the script name to the script, so `--time` would reach `dico.train` as an unrecognized argument and kill every large-model / E6 / final / E3 / E7 job. It went unnoticed because the E1 jobs died earlier on the module problem. Fixed: sbatch options now precede the script path.
 - **New:** `OPTS_BASE` / `OPTS_LARGE` env vars add sbatch options (e.g. `--partition=al40 --gres=gpu:l40:1`) per model size, so base and large models can go to different GPU partitions.
+
+### 2026-12-04: CURC GPU queue estimates (no Colab)
+- **Why:** `sbatch --test-only` for a 30 min, 1-GPU job estimated starts of aa100 Dec 6 10:44, artxpro6000 Dec 6 15:36 (1g.24gb slice) / 17:37 (full GPU), ah200 Dec 9-10, al40 Dec 20; the A100 MIG slice request failed ("allocation failure"). gh200 (ARM) and ami100 (AMD) cannot run our x86 CUDA environment. We stay on CURC; looking at the partitions' free GPUs (`sinfo ... gresused`) to choose where to submit.
+- **Code:** added `dico/pick_best.py` (best encoders by VALIDATION F1) with a test; `train.py` enables bf16 autocast only on compute capability >= 8.
+
+### 2026-12-04: E1 submitted on artxpro6000 MIG slices
+- **Why there:** `sinfo -O ...gresused` showed free slices only on artxpro6000 (24 of 32 `1g.24gb`, 9 of 16 `2g.48gb`); every whole A100/H200/RTX 6000 was in use. `sbatch --test-only` had estimated Dec 6 for these, but jobs started within seconds, so the estimate is a conservative upper bound.
+- **Limits:** `sacctmgr show qos gpu-normal`: per-user caps 7 x `rtx_pro_6000_1g.24gb`, 4 x `rtx_pro_6000_2g.48gb`, 3 x `a100_80gb`, 3 x `l40`, 4 x `h200`, 6 x `a100-40gb`; group caps are higher, which explains the earlier `QOSGrpGRES` waits on aa100.
+- **Command:** `OPTS_BASE="--partition=artxpro6000 --gres=gpu:rtx_pro_6000_1g.24gb:1 --time=01:00:00" OPTS_LARGE="--partition=artxpro6000 --gres=gpu:rtx_pro_6000_2g.48gb:1 --time=01:30:00" bash scripts/run_encoders.sh e1` (jobs 36833586-91: bert-base, roberta-base, roberta-large, deberta-v3-base, deberta-v3-large, ModernBERT-base).
+- **Compute to disclose:** CURC Alpine, NVIDIA RTX PRO 6000 Blackwell MIG slices (1g.24gb for base models, 2g.48gb for large models).
+
+### 2026-12-04: E1 results (seed 42) and the next stages
+- **Runs:** jobs 36833586-91 all COMPLETED in 1m39s-2m43s each on the MIG slices (far faster than the 10-50 min I had estimated), so the dropped items fit again: E6 Optuna, 3 seeds for everything, E3.
+- **E1 dev scores (F1w / SoftCons / HardCons), seed 42, default hyperparameters (lr 2e-5, 5 epochs, bs 32):** bert-base .614/.765/.635, roberta-base .717/.812/.715, roberta-large .700/.820/.722, deberta-v3-base .799/.870/.801, deberta-v3-large .834/.852/.823, ModernBERT-base .637/.733/.621. (Reference only: the best two are chosen by VALIDATION F1 with `dico.pick_best`, not by these.)
+- **Launcher:** `run_encoders.sh` rewritten: steps e1, seeds (all six x seeds 43/44), e6 (best two), tuned (best two x seeds 43/44 with the E6 hyperparameters read from the E6 config.json), e3, e7; every step honors OPTS_BASE/OPTS_LARGE (partition and GRES only, time is set per step).
+- **Plan:** E3 off arm = the E6/tuned runs of the same model; E3 on arm (lambda 0.5) trained with the same tuned hyperparameters.
+
+### 2026-12-04: roberta-large instability and rules for failed runs
+- **Finding:** roberta-large at the default lr 2e-5 is unstable across seeds (dev F1w .700 / .135 (seed 43, collapsed) / .381): mean .405 +- .284. deberta-v3-large Optuna trial 4 also collapsed (val F1w .1465 at lr 1.6e-5, bs 16, 5 epochs). Reported as is, not dropped.
+- **Documented variant:** `E1b` = roberta-large at lr 1e-5, seeds 42-44 (jobs 36834542-44). The lr was chosen from the observed instability, not from dev scores.
+- **Rule for the remaining runs (fixed before E6 finished):** a run with val F1w < 0.5 counts as diverged and is rerun once with the next unused seed; the diverged run stays in the log and the paper reports the number of restarts. A run is never replaced because of its dev score.
+
+### 2026-12-04: setup.tex updated
+- Filled in what is known (Optuna 12 trials, base-model tuned settings, lambda 0.5, seeds, roberta-large instability, restart rule). Compute paragraph corrected: the runs used RTX PRO 6000 MIG slices, not A100. Remaining TODOs: large model's tuned settings (E6 large config.json), number of restarts actually needed, GPU-hours (sacct), E7 paragraph only if run.
+
+### 2026-12-04: E3 and tuned seeds finished (R1 core done)
+- **E3 vs off arm (deberta-v3-large, same tuned hyperparameters, dev, 3 seeds):** off (E6) Acc .818+-.006 / F1w .818+-.006 / Soft .865+-.022 / Hard .819+-.016; on (lambda 0.5) Acc .827+-.013 / F1w .827+-.014 / Soft .882+-.006 / Hard .833+-.006. Differences (+.009 / +.017 / +.014) are about the size of the sds, so not conclusive at 3 seeds. On validation there is no gain (mean val F1w .811 on vs .815 off).
+- **E6 deberta-v3-base tuned (3 seeds):** Acc .822+-.007, F1w .824+-.007, Soft .878+-.008, Hard .828+-.010. E6 deberta-v3-large tuned (3 seeds): Acc .818+-.006, F1w .818+-.006.
+- **Restart rule:** no run had val F1w < 0.5 (lowest best-val among tuned and E3 runs: .802), so no restarts. E7 not run.
