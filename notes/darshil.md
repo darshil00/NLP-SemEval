@@ -54,3 +54,8 @@ Template:
 - **E1 dev scores (F1w / SoftCons / HardCons), seed 42, default hyperparameters (lr 2e-5, 5 epochs, bs 32):** bert-base .614/.765/.635, roberta-base .717/.812/.715, roberta-large .700/.820/.722, deberta-v3-base .799/.870/.801, deberta-v3-large .834/.852/.823, ModernBERT-base .637/.733/.621. (Reference only: the best two are chosen by VALIDATION F1 with `dico.pick_best`, not by these.)
 - **Launcher:** `run_encoders.sh` rewritten: steps e1, seeds (all six x seeds 43/44), e6 (best two), tuned (best two x seeds 43/44 with the E6 hyperparameters read from the E6 config.json), e3, e7; every step honors OPTS_BASE/OPTS_LARGE (partition and GRES only, time is set per step).
 - **Plan:** E3 off arm = the E6/tuned runs of the same model; E3 on arm (lambda 0.5) trained with the same tuned hyperparameters.
+
+### 2026-12-04: roberta-large instability and rules for failed runs
+- **Finding:** roberta-large at the default lr 2e-5 is unstable across seeds (dev F1w .700 / .135 (seed 43, collapsed) / .381): mean .405 +- .284. deberta-v3-large Optuna trial 4 also collapsed (val F1w .1465 at lr 1.6e-5, bs 16, 5 epochs). Reported as is, not dropped.
+- **Documented variant:** `E1b` = roberta-large at lr 1e-5, seeds 42-44 (jobs 36834542-44). The lr was chosen from the observed instability, not from dev scores.
+- **Rule for the remaining runs (fixed before E6 finished):** a run with val F1w < 0.5 counts as diverged and is rerun once with the next unused seed; the diverged run stays in the log and the paper reports the number of restarts. A run is never replaced because of its dev score.

@@ -5,7 +5,7 @@
 #   e1      six encoders x seed 42 (default hyperparameters)
 #   seeds   the same six encoders x seeds 43, 44 (3-seed mean +- sd for the main table)
 #   e6      Optuna sweep (val only, 12 trials) on the two best encoders; set BEST1 / BEST2
-#   tuned   BEST1 / BEST2 x seeds 43, 44 with the hyperparameters found by e6 (read from the e6 config.json)
+#   tuned   BEST1 / BEST2 (or TUNED_MODELS) x seeds 43, 44 with the hyperparameters found by e6 (read from the e6 config.json)
 #   e3      consistency loss (LAMBDA, default 0.5) on BEST1 x 3 seeds, tuned hyperparameters.
 #           The "off" arm is the e6/tuned runs of the same model.
 #   e7      (stretch) learning curve, train_frac 0.25 and 0.5 on BEST1, tuned hyperparameters
@@ -62,7 +62,8 @@ e6)
     $SUBMIT $(opts $m 01:00:00 01:30:00) $SCRIPT --model $m --seed 42 --exp E6 --optuna 12
   done ;;
 tuned)
-  for m in "${BEST1:?set BEST1}" "${BEST2:?set BEST2}"; do
+  # TUNED_MODELS="a b" restricts the step to models whose E6 sweep has finished (default: BEST1 BEST2)
+  for m in ${TUNED_MODELS:-"${BEST1:?set BEST1 or TUNED_MODELS}" "${BEST2:?set BEST2 or TUNED_MODELS}"}; do
     hp=$(hp_for $m)
     for s in 43 44; do
       $SUBMIT $(opts $m 00:30:00 00:45:00) $SCRIPT --model $m --seed $s --exp E6 $hp
