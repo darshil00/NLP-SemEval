@@ -21,6 +21,8 @@ starter_kit/results/*
 *.bin
 *.pt
 *.npy
+# exception: final per-run probabilities, so decoding/ensembling can run from a fresh clone (~2 MB)
+!results/predictions/**/*.npy
 checkpoints/
 hf_cache/
 wandb/

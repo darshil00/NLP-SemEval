@@ -1,0 +1,54 @@
+{
+  "exp": "E3",
+  "model": "microsoft/deberta-v3-large",
+  "seed": 44,
+  "lr": 1.536631928145198e-05,
+  "epochs": 6,
+  "batch_size": 32,
+  "max_length": 64,
+  "wd": 0.01,
+  "warmup_pcrt": 0.06,
+  "dropout": 0.1,
+  "consistency_loss": 0.5,
+  "train_frac": 1.0,
+  "n_train": 2586,
+  "n_val": 456,
+  "best_epoch": 6,
+  "val_weighted_f1": 0.8083026363448733,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.2840314580173027,
+      "val_weighted_f1": 0.6088997595853802
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7708284222498173,
+      "val_weighted_f1": 0.7654670885337287
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4130735605409959,
+      "val_weighted_f1": 0.7946747265633334
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2203397019879847,
+      "val_weighted_f1": 0.805172857916925
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.13151746158056507,
+      "val_weighted_f1": 0.8053121510879548
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.08600717050409536,
+      "val_weighted_f1": 0.8083026363448733
+    }
+  ],
+  "optuna": null,
+  "smoke": 0,
+  "device": "cuda",
+  "dev_model": "trained on grouped train part only"
+}
