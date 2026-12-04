@@ -38,3 +38,8 @@ Template:
 ### 2026-12-04: run_encoders.sh option-order bug + per-size partition options
 - **Bug:** `run_encoders.sh` put `--time=...` AFTER the script name (`sbatch scripts/curc/train_encoder.slurm --time=... --model ...`). Slurm passes everything after the script name to the script, so `--time` would reach `dico.train` as an unrecognized argument and kill every large-model / E6 / final / E3 / E7 job. It went unnoticed because the E1 jobs died earlier on the module problem. Fixed: sbatch options now precede the script path.
 - **New:** `OPTS_BASE` / `OPTS_LARGE` env vars add sbatch options (e.g. `--partition=al40 --gres=gpu:l40:1`) per model size, so base and large models can go to different GPU partitions.
+
+### 2026-12-04: CURC GPU queue too long -> Colab for R1
+- **Why:** `sbatch --test-only` estimated starts: aa100 Dec 6 10:44, artxpro6000 Dec 6 15:36 (1g.24gb slice) / 17:37 (full), ah200 Dec 9-10, al40 Dec 20; the A100 MIG slice request failed ("allocation failure"). Deadline is Dec 7, so CURC cannot deliver. gh200 (ARM) and ami100 (AMD) are not usable with our x86 CUDA environment.
+- **What:** `notebooks/colab_encoders.ipynb` runs the same `dico.train`: E1 six encoders (seed 42), best two by VALIDATION F1 (`dico.pick_best`), seeds 43/44 for them, E3 (lambda 0.5) on the best encoder x 3 seeds. E6 (Optuna) dropped for time. lr is fixed by convention (2e-5 base, 1e-5 large), not tuned on dev.
+- **Disclosure for the paper:** encoder runs executed on Google Colab (T4) instead of CURC; same code and scorer. `train.py` now enables bf16 only on compute capability >= 8 (T4 would emulate it slowly).
