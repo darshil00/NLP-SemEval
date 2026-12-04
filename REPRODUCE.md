@@ -48,6 +48,7 @@ python -m dico.pick_best --exp E1 --seed 42 --top 2    # best two by VALIDATION 
 bash scripts/run_encoders.sh e6       # E6: Optuna (12 trials) for BEST1 and BEST2, then a seed-42 retrain
 bash scripts/run_encoders.sh tuned    # E6: BEST1 and BEST2, seeds 43 and 44, with the settings E6 found (read from its config.json)
 bash scripts/run_encoders.sh e3       # E3: consistency loss (LAMBDA, default 0.5) on BEST1, seeds 42-44; the off arm is the E6 runs
+bash scripts/run_encoders.sh e7       # E7: learning curve on BEST1 with 25% and 50% of the training pairs, seeds 42-44; the 100% point is the E6 runs
 ```
 `DRY=1` prints the sbatch commands without submitting. `TUNED_MODELS="a b"` limits the `tuned` step to models whose E6 sweep is done.
 Each run takes one to three minutes on a slice. roberta-large at lr 2e-5 is unstable (one of three seeds collapsed);
