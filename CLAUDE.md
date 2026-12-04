@@ -36,6 +36,7 @@ This file is read automatically by Claude Code for **all three team members** (A
 - Score only with the official scorer, through `dico.evaluate`. This appends one JSON line to `results/log/<you>.jsonl`.
 - Never hand-type numbers into the paper. Tables are generated from the logs (`dico/analysis/make_tables.py`, CP4).
 - Prediction CSVs and probability `.npy` files go in `results/runs/<exp_id>/`, which is gitignored. Only the logs are committed.
+  Exception: the FINAL runs of each experiment are copied to `results/predictions/<exp_id>/` (`dev.csv`, `config.json`, `val_probs.npy`, `dev_probs.npy`, about 70 KB per run) and committed, so teammates can run decoding and ensembling from git. Never commit model weights.
 - After each experiment, append a short entry to `notes/<you>.md`: what you ran, why, the result, and anything surprising. The paper is written from these notes after CP4.
 
 ## Git workflow

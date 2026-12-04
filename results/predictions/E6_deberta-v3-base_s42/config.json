@@ -1,0 +1,154 @@
+{
+  "exp": "E6",
+  "model": "microsoft/deberta-v3-base",
+  "seed": 42,
+  "lr": 3.9432512768681795e-05,
+  "epochs": 5,
+  "batch_size": 32,
+  "max_length": 64,
+  "wd": 0.01,
+  "warmup_pcrt": 0.06,
+  "dropout": 0.1,
+  "consistency_loss": 0.0,
+  "train_frac": 1.0,
+  "n_train": 2586,
+  "n_val": 456,
+  "best_epoch": 5,
+  "val_weighted_f1": 0.7927835449148871,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.1949784490797255,
+      "val_weighted_f1": 0.5902533354234574
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5432020786367817,
+      "val_weighted_f1": 0.7622331874246491
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2173697012534112,
+      "val_weighted_f1": 0.7678868648071345
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.09761450178691267,
+      "val_weighted_f1": 0.7836333479561438
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.05013914367781929,
+      "val_weighted_f1": 0.7927835449148871
+    }
+  ],
+  "optuna": {
+    "best_params": {
+      "lr": 3.9432512768681795e-05,
+      "epochs": 5,
+      "batch_size": 32
+    },
+    "best_val_f1": 0.7927835449148871,
+    "trials": [
+      {
+        "params": {
+          "lr": 1.827226177606625e-05,
+          "epochs": 6,
+          "batch_size": 16
+        },
+        "val_f1": 0.788387687362923
+      },
+      {
+        "params": {
+          "lr": 1.2854415975274441e-05,
+          "epochs": 3,
+          "batch_size": 32
+        },
+        "val_f1": 0.638993580803061
+      },
+      {
+        "params": {
+          "lr": 2.631245451057452e-05,
+          "epochs": 5,
+          "batch_size": 32
+        },
+        "val_f1": 0.790437498977389
+      },
+      {
+        "params": {
+          "lr": 3.818145165896868e-05,
+          "epochs": 3,
+          "batch_size": 32
+        },
+        "val_f1": 0.7833123683412468
+      },
+      {
+        "params": {
+          "lr": 1.6317596956423424e-05,
+          "epochs": 5,
+          "batch_size": 16
+        },
+        "val_f1": 0.7908289560748938
+      },
+      {
+        "params": {
+          "lr": 2.6771137242145903e-05,
+          "epochs": 3,
+          "batch_size": 32
+        },
+        "val_f1": 0.7580708354928175
+      },
+      {
+        "params": {
+          "lr": 2.083431561152948e-05,
+          "epochs": 6,
+          "batch_size": 32
+        },
+        "val_f1": 0.7893129760955488
+      },
+      {
+        "params": {
+          "lr": 2.594657353877965e-05,
+          "epochs": 3,
+          "batch_size": 16
+        },
+        "val_f1": 0.7882740083511383
+      },
+      {
+        "params": {
+          "lr": 1.1103735608516824e-05,
+          "epochs": 6,
+          "batch_size": 16
+        },
+        "val_f1": 0.789865665386412
+      },
+      {
+        "params": {
+          "lr": 1.632735695468795e-05,
+          "epochs": 3,
+          "batch_size": 16
+        },
+        "val_f1": 0.7525401362545263
+      },
+      {
+        "params": {
+          "lr": 3.182562794880507e-05,
+          "epochs": 6,
+          "batch_size": 16
+        },
+        "val_f1": 0.7891655775607582
+      },
+      {
+        "params": {
+          "lr": 3.9432512768681795e-05,
+          "epochs": 5,
+          "batch_size": 32
+        },
+        "val_f1": 0.7927835449148871
+      }
+    ]
+  },
+  "smoke": 0,
+  "device": "cuda",
+  "dev_model": "trained on grouped train part only"
+}
