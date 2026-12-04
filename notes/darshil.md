@@ -48,3 +48,9 @@ Template:
 - **Limits:** `sacctmgr show qos gpu-normal`: per-user caps 7 x `rtx_pro_6000_1g.24gb`, 4 x `rtx_pro_6000_2g.48gb`, 3 x `a100_80gb`, 3 x `l40`, 4 x `h200`, 6 x `a100-40gb`; group caps are higher, which explains the earlier `QOSGrpGRES` waits on aa100.
 - **Command:** `OPTS_BASE="--partition=artxpro6000 --gres=gpu:rtx_pro_6000_1g.24gb:1 --time=01:00:00" OPTS_LARGE="--partition=artxpro6000 --gres=gpu:rtx_pro_6000_2g.48gb:1 --time=01:30:00" bash scripts/run_encoders.sh e1` (jobs 36833586-91: bert-base, roberta-base, roberta-large, deberta-v3-base, deberta-v3-large, ModernBERT-base).
 - **Compute to disclose:** CURC Alpine, NVIDIA RTX PRO 6000 Blackwell MIG slices (1g.24gb for base models, 2g.48gb for large models).
+
+### 2026-12-04: E1 results (seed 42) and the next stages
+- **Runs:** jobs 36833586-91 all COMPLETED in 1m39s-2m43s each on the MIG slices (far faster than the 10-50 min I had estimated), so the dropped items fit again: E6 Optuna, 3 seeds for everything, E3.
+- **E1 dev scores (F1w / SoftCons / HardCons), seed 42, default hyperparameters (lr 2e-5, 5 epochs, bs 32):** bert-base .614/.765/.635, roberta-base .717/.812/.715, roberta-large .700/.820/.722, deberta-v3-base .799/.870/.801, deberta-v3-large .834/.852/.823, ModernBERT-base .637/.733/.621. (Reference only: the best two are chosen by VALIDATION F1 with `dico.pick_best`, not by these.)
+- **Launcher:** `run_encoders.sh` rewritten: steps e1, seeds (all six x seeds 43/44), e6 (best two), tuned (best two x seeds 43/44 with the E6 hyperparameters read from the E6 config.json), e3, e7; every step honors OPTS_BASE/OPTS_LARGE (partition and GRES only, time is set per step).
+- **Plan:** E3 off arm = the E6/tuned runs of the same model; E3 on arm (lambda 0.5) trained with the same tuned hyperparameters.
