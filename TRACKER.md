@@ -29,7 +29,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 ## Runs phase: training and benchmarking only (ends in results freeze)
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
-| R1 | E1 six encoders × 1 seed → E6 Optuna on best two → final configs × 3 seeds; E3 consistency loss on/off on best encoder × 3 seeds; E7 learning curve (stretch) | Darshil | done | r1/results | C1 | 30 runs logged in results/log/darshil.jsonl (E1 x6 encoders x3 seeds, E1b roberta-large lr 1e-5, E6 deberta-v3 base+large tuned x3 seeds, E3 lambda 0.5 x3 seeds). Optuna on CURC artxpro6000 slices. E7 not run. Probability files (results/runs/) handed to Aditya outside git |
+| R1 | E1 six encoders × 1 seed → E6 Optuna on best two → final configs × 3 seeds; E3 consistency loss on/off on best encoder × 3 seeds; E7 learning curve (stretch) | Darshil | done | r1/results | C1 | 30 runs logged in results/log/darshil.jsonl (E1 x6 encoders x3 seeds, E1b roberta-large lr 1e-5, E6 deberta-v3 base+large tuned x3 seeds, E3 lambda 0.5 x3 seeds). Optuna on CURC artxpro6000 slices. E7 learning curve (25%/50% x 3 seeds) done: dev F1w .600/.742/.818 at 25/50/100%. 36 runs logged; predictions + probabilities of all runs in results/predictions/ |
 | R2 | E4 zero-shot and few-shot prompting; LoRA Qwen2.5-1.5B and 7B × 3 seeds; prompt ablation | Tanay | done | r2/qwen-results (#15) | C2 | All 62 dev runs logged. LoRA dev F1w: 1.5B .825 ± .015, 7B .835 ± .005; best prompting 7B names_defs k8 .537. Details in `notes/tanay.md` |
 | R3 | E2 joint decoding on every run; E5 ensemble; tables; error analysis (~30 hand-labeled errors) and figures | Aditya | todo | | C3, R1, R2 | |
 
@@ -76,6 +76,7 @@ Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full s
 - 2026-12-04 Tanay: R2 done. All 62 E4 runs logged (#15): LoRA 1.5B/7B × 3 seeds, prompting 2 sizes × 4 variants × k∈{0,4,8}. LoRA ≈ .83 F1w at both sizes; prompting ≤ .54. Notes and findings in `notes/tanay.md`. Next: T5.1 (Intro + Related Work); LLM label-distribution check for R3.
 - 2026-12-02 Tanay: C2 code, tests and SLURM scripts written; local val-only smoke runs on Qwen2.5-0.5B. PR #6 open. Next: R2 on CURC (tune → lora, prompt, fewshot).
 - 2026-12-01 Tanay:
+- 2026-12-04 Darshil (night): E7 learning curve done (6 runs, 36 log lines): dev F1w 0.600 / 0.742 / 0.818 at 25 / 50 / 100% of the pairs; E7 folders with probabilities in results/predictions/. Next: setup.tex E7 paragraph + GPU-hours, fresh-clone check after R3.
 - 2026-12-04 Darshil (late): predictions with probabilities merged (#20), so Aditya can decode and ensemble from git; Tanay's E4 probabilities still to add. D5.1: setup.tex and REPRODUCE.md filled; waiting on R3 for the final numbers and the fresh-clone check.
 - 2026-12-04 Darshil (pm): R1 done: 30 runs logged, tuned deberta-v3 and E3 finished, no restarts needed. Best dev F1w: deberta-v3-large + consistency loss .827+-.014. roberta-large unstable (reported). Sending run folders to Aditya for R3. Next: README / fresh-clone check (D5.1).
 - 2026-12-04 Darshil: CURC aa100 queue was too long; E1 now running on artxpro6000 MIG slices (all six started immediately). Waiting on results, then picks best two by val F1. E6 dropped for time.
