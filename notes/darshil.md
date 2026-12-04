@@ -34,3 +34,7 @@ Template:
 ### 2026-12-04: E1 failed again (jobs 36762490-95, ~80 s)
 - **What happened:** the retry loop from 12-03 did not help: `module load miniforge` was "unknown" on the compute nodes these jobs landed on, every attempt, then `conda not available after retries`. The smoke test had landed on a node that has the module. So the module is missing on some aa100 nodes, not intermittent.
 - **Fix:** `train_encoder.slurm` tries the module once, otherwise puts `/projects/$USER/software/conda_envs/dico/bin` on PATH and uses that python; it prints torch/transformers versions first so an env problem fails fast. Same change on the batch launcher.
+
+### 2026-12-04: run_encoders.sh option-order bug + per-size partition options
+- **Bug:** `run_encoders.sh` put `--time=...` AFTER the script name (`sbatch scripts/curc/train_encoder.slurm --time=... --model ...`). Slurm passes everything after the script name to the script, so `--time` would reach `dico.train` as an unrecognized argument and kill every large-model / E6 / final / E3 / E7 job. It went unnoticed because the E1 jobs died earlier on the module problem. Fixed: sbatch options now precede the script path.
+- **New:** `OPTS_BASE` / `OPTS_LARGE` env vars add sbatch options (e.g. `--partition=al40 --gres=gpu:l40:1`) per model size, so base and large models can go to different GPU partitions.
