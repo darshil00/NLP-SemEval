@@ -76,8 +76,10 @@ e3)
   done ;;
 e7)
   hp=$(hp_for "${BEST1:?set BEST1}")
-  for f in 0.25 0.5; do
-    $SUBMIT $(opts $BEST1 00:30:00 00:45:00) $SCRIPT --model $BEST1 --seed 42 --exp E7 $hp --train_frac $f
-  done ;;
+  # 25% and 50% of the training pairs, 3 seeds each (the seed also picks which pairs); the 100% point is the
+  # E6 runs of the same model (same tuned hyperparameters)
+  for f in 0.25 0.5; do for s in 42 43 44; do
+    $SUBMIT $(opts $BEST1 00:30:00 00:45:00) $SCRIPT --model $BEST1 --seed $s --exp E7 $hp --train_frac $f
+  done; done ;;
 *) echo "unknown step $STEP"; exit 1 ;;
 esac

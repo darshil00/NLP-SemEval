@@ -67,3 +67,9 @@ Template:
 - **E3 vs off arm (deberta-v3-large, same tuned hyperparameters, dev, 3 seeds):** off (E6) Acc .818+-.006 / F1w .818+-.006 / Soft .865+-.022 / Hard .819+-.016; on (lambda 0.5) Acc .827+-.013 / F1w .827+-.014 / Soft .882+-.006 / Hard .833+-.006. Differences (+.009 / +.017 / +.014) are about the size of the sds, so not conclusive at 3 seeds. On validation there is no gain (mean val F1w .811 on vs .815 off).
 - **E6 deberta-v3-base tuned (3 seeds):** Acc .822+-.007, F1w .824+-.007, Soft .878+-.008, Hard .828+-.010. E6 deberta-v3-large tuned (3 seeds): Acc .818+-.006, F1w .818+-.006.
 - **Restart rule:** no run had val F1w < 0.5 (lowest best-val among tuned and E3 runs: .802), so no restarts. E7 not run.
+
+### 2026-12-04: E7 learning curve (decided before running)
+- **Why now:** E7 was a stretch item that I had proposed skipping while GPU time looked scarce; runs turned out to take 1-2 min on a slice (all 30 runs + both Optuna sweeps = 0.98 slice-hours), so it is cheap.
+- **Design (fixed in advance):** deberta-v3-large with the E6-tuned settings (lr 1.54e-5, 6 epochs, batch 32, lambda 0), 25% and 50% of the training pairs (whole pairs, sampled from the grouped train part), seeds 42/43/44 each (the seed also picks the subset) = 6 runs; the 100% point is the E6 deberta-v3-large runs.
+- **Reporting rule:** all six runs are reported, whatever they show; no seed or fraction is dropped or rerun because of a dev score. The same restart rule applies (val F1w < 0.5 counts as diverged, rerun once with the next seed, the diverged run stays in the log).
+- **Command:** `bash scripts/run_encoders.sh e7` with BEST1=microsoft/deberta-v3-large and OPTS_LARGE for the artxpro6000 2g.48gb slice.
