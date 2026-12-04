@@ -22,7 +22,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
 | C1 | Encoder pipeline: `dico/train.py` + `dico/predict.py` (cross-encoder, val-F1 model selection, MPS/CUDA, seeds, consistency loss `--consistency_loss λ` with paired batches, `--optuna N`, `--train_frac`), SLURM template + run script, tests | Darshil | done | c1/encoder-pipeline (#8) | merged code | Covers E1, E3, E6, E7. Merged. 9 tests, local CPU smoke; CURC runs are R1 |
-| C2 | LLM member: `dico/llm_lora.py` (Qwen2.5 LoRA classifier; zero/few-shot prompting with answer-word probabilities; `--prompt_variant` for the ablation), SLURM template, tests | Tanay | review | c2/llm-member (#6) | merged code | Covers E4 + prompt ablation. Code and tests written, tests pass locally; not yet run on CURC, no dev score logged yet |
+| C2 | LLM member: `dico/llm_lora.py` (Qwen2.5 LoRA classifier; zero/few-shot prompting with answer-word probabilities; `--prompt_variant` for the ablation), SLURM template, tests | Tanay | done | c2/llm-member (#6) | merged code | Covers E4 + prompt ablation. Merged; runs end-to-end on CURC (see R2) |
 | C3 | Decoding + ensemble + analysis: `dico/decode.py` (joint pair decoding), `dico/ensemble.py` (val-weighted averaging), `analysis/make_tables.py`, `analysis/errors.py`, `analysis/data_stats.py`; E0 also saves `val_probs.npy`; tests | Aditya | done | c3/decode-ensemble-analysis (#7) | merged code | Covers E2, E5, tables, error analysis. Merged; tested on E0: joint decoding on lexical LR, Soft .805→.877, Hard .621→.653. Also bumps transformers ≥4.56 (needed by llm_lora) |
 | C-exit | `pytest` passes; each task runs end-to-end locally on a small model and logs a dev score | all | todo | | C1, C2, C3 | |
 
@@ -30,7 +30,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
 | R1 | E1 six encoders × 1 seed → E6 Optuna on best two → final configs × 3 seeds; E3 consistency loss on/off on best encoder × 3 seeds; E7 learning curve (stretch) | Darshil | doing | | C1 | CURC env being set up; next: smoke test, then E1 |
-| R2 | E4 zero-shot and few-shot prompting; LoRA Qwen2.5-1.5B and 7B × 3 seeds; prompt ablation | Tanay | todo | | C2 | |
+| R2 | E4 zero-shot and few-shot prompting; LoRA Qwen2.5-1.5B and 7B × 3 seeds; prompt ablation | Tanay | done | r2/qwen-results (#15) | C2 | All 62 dev runs logged. LoRA dev F1w: 1.5B .825 ± .015, 7B .835 ± .005; best prompting 7B names_defs k8 .537. Details in `notes/tanay.md` |
 | R3 | E2 joint decoding on every run; E5 ensemble; tables; error analysis (~30 hand-labeled errors) and figures | Aditya | todo | | C3, R1, R2 | |
 
 ## Report (writing starts after results freeze)
@@ -52,10 +52,10 @@ Reviewers add items here, addressed to the owner. The owner ticks `[x]` when an 
 
 ### C2 review: Qwen2.5 LLM member (#6), by Aditya, 2026-12-02 → for Tanay
 Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full suite), including the real Qwen tokenizer check. The leakage rules all hold: training uses only the grouped train part, the epoch is picked on val, dev is read only after the model is fixed, and few-shot examples come from train only.
-- [ ] **Versions:** `llm_lora.py` needs transformers ≥ 4.56 (`from_pretrained(dtype=...)`, `logits_to_keep`). The C3 PR raises the minimum in `requirements.txt` and caps `peft<1.0`. If the CURC env has an older transformers, reinstall: `pip install -r requirements.txt`.
-- [ ] **Cluster load:** `scripts/run_llm.sh` submits about 68 separate jobs, each asking for 3 h on `aa100` (6 tune, 6 LoRA, 8 zero-shot, 48 few-shot), which is a lot of queueing before Dec 7. Suggestion: run all prompt variants and seeds in one job per model size, so the model loads once, and request about `--time=00:30:00` for prompt jobs.
-- [ ] **Paper caveat:** "Reverse" as the BACKWARD answer word (because "Backward" is two tokens) could bias zero-shot predictions. Mention it in Limitations; the `letters_*` variants act as the control.
-- [ ] **Tracker:** C2 is still `review`, but #6 is merged. Mark it done and track the CURC runs under R2.
+- [x] **Versions:** `llm_lora.py` needs transformers ≥ 4.56 (`from_pretrained(dtype=...)`, `logits_to_keep`). The C3 PR raises the minimum in `requirements.txt` and caps `peft<1.0`. If the CURC env has an older transformers, reinstall: `pip install -r requirements.txt`. → CURC env has transformers 4.57.6; all runs used it.
+- [x] **Cluster load:** `scripts/run_llm.sh` submits about 68 separate jobs, each asking for 3 h on `aa100` (6 tune, 6 LoRA, 8 zero-shot, 48 few-shot), which is a lot of queueing before Dec 7. Suggestion: run all prompt variants and seeds in one job per model size, so the model loads once, and request about `--time=00:30:00` for prompt jobs. → Done: `prompt_bundle.slurm` runs all prompt settings for one model size in one job (1.5B/7B). The rest went to MIG slices with 30-min limits.
+- [x] **Paper caveat:** "Reverse" as the BACKWARD answer word (because "Backward" is two tokens) could bias zero-shot predictions. Mention it in Limitations; the `letters_*` variants act as the control. → Noted in `notes/tanay.md` for Limitations. The letters variants are logged as the control.
+- [x] **Tracker:** C2 is still `review`, but #6 is merged. Mark it done and track the CURC runs under R2. → Done.
 
 ## Decisions
 | Date | Decision |
@@ -73,6 +73,7 @@ Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full s
 - 2026-12-02 Aditya: C3 code done (decode, ensemble, make_tables, errors, data_stats, tests); PR c3/decode-ensemble-analysis. E2 on E0 LR logged. Reviewed C2 (#6): looks correct; suggestions sent to Tanay. Next: R3 once C1/C2 runs land.
 - 2026-12-01 Aditya (pm): E0 done (`dico/baselines.py`). Lexical LR nearly matches bert-base, and EQUIV vs. NEG is the hard distinction. Next: E2 once T1.1 decode.py lands.
 - 2026-12-01 Aditya: setup merged (#2, #3). A0.1 done on CURC (bert-base dev F1w .630 / Soft .758 / Hard .643). Next: A1.1–A1.3.
+- 2026-12-04 Tanay: R2 done. All 62 E4 runs logged (#15): LoRA 1.5B/7B × 3 seeds, prompting 2 sizes × 4 variants × k∈{0,4,8}. LoRA ≈ .83 F1w at both sizes; prompting ≤ .54. Notes and findings in `notes/tanay.md`. Next: T5.1 (Intro + Related Work); LLM label-distribution check for R3.
 - 2026-12-02 Tanay: C2 code, tests and SLURM scripts written; local val-only smoke runs on Qwen2.5-0.5B. PR #6 open. Next: R2 on CURC (tune → lora, prompt, fewshot).
 - 2026-12-01 Tanay:
 - 2026-12-02 Darshil (pm): C1 merged (#8). Added CURC model pre-download script and REPRODUCE.md draft. Next: R1 on CURC (smoke test, then E1).

@@ -19,3 +19,24 @@ Template:
   - The low 0.5B score is a model bias, not a bug: zero-shot predicts Forward on 440 of 456 val rows. The first 24 rows gave identical answers on CPU fp32 with batch size 1 and 24.
   - LoRA lr is picked on grouped val (`run_llm.sh tune`); seeds change the few-shot examples, and zero-shot is deterministic (one run).
 - **External resources used:** Qwen2.5-0.5B, Qwen2.5-0.5B-Instruct (smoke only); planned for R2: Qwen2.5-1.5B, 7B and their Instruct versions.
+
+### 2026-12-04: R2 E4 Qwen2.5 runs on CURC (LoRA + prompting + prompt ablation)
+- **What / why:** the full E4 grid from `PLAN.md`. LoRA classifier on Qwen2.5-1.5B and 7B (lr tuned on grouped val, then 3 seeds), and zero/few-shot prompting with Qwen2.5-1.5B/7B-Instruct over 4 prompt variants (`names_defs`, `names_nodefs`, `letters_defs`, `letters_nodefs`) × k ∈ {0, 4, 8}. 62 dev runs, all in `results/log/tanay.jsonl` (exp `E4`, argmax decoding).
+- **Command / config:**
+  - Tune: `llm.slurm --mode lora --grad_checkpointing --lr {5e-5,1e-4,2e-4[,4e-4]} --seed 42 --val_only` (val only, dev not read).
+  - LoRA: `llm.slurm --mode lora --model Qwen/Qwen2.5-{1.5B,7B} --grad_checkpointing --lr <tuned> --seed {42,43,44}`; defaults r=16, α=32, dropout .05, q/k/v/o, 5 epochs, best epoch on val.
+  - Prompting: `scripts/curc/prompt_bundle.slurm` (one job per model size, loops variants × k × seeds), plus single `llm.slurm --mode prompt` jobs for the 1.5B `letters_*` runs. k=0 is deterministic, so one run (seed 42).
+  - Hardware: A100 80GB (`aa100`), RTX Pro 6000 MIG slices (`artxpro6000`, 24/48 GB); torch 2.15 + CUDA 13.2, transformers 4.57.6.
+- **Tuning (val weighted F1):** 1.5B: 5e-5 .764, 1e-4 .786, 2e-4 .792, **4e-4 .802** (chosen; top of the grid, so a higher lr might do better). 7B: 5e-5 .816, **1e-4 .828** (chosen), 2e-4 .799.
+- **Result (dev, mean ± sd over 3 seeds):**
+  - LoRA 1.5B: F1w .825 ± .015, Soft .829 ± .017, Hard .799 ± .018.
+  - LoRA 7B: F1w .835 ± .005, Soft .840 ± .025, Hard .823 ± .024.
+  - Best prompting: 7B `names_defs` k=8, F1w .537 ± .032 (Soft .371, Hard .331). 7B prompting ranges .34–.54 F1w; 1.5B prompting .15–.29 mean F1w (near chance).
+- **Observations / surprises:**
+  - LoRA beats prompting by about 0.3 F1w at both sizes. Going from 1.5B to 7B barely moves LoRA F1w (+.010), but it raises Hard consistency (+.024) and cuts the F1w seed sd from .015 to .005.
+  - For 7B prompting, more shots help: k=8 is best in every variant, and k=4 beats k=0 in all but `letters_nodefs` (.403 vs .414). Label definitions help with names (k8: .537 vs .435) more than with letters (.485 vs .426). Names beat letters when definitions are given.
+  - 1.5B prompting consistency is erratic, with Soft ranging from .007 (`letters_nodefs` k0) to .895 (`names_defs` k4 s44) at near-chance F1w. Hypothesis: the model collapses onto one answer word. Collapse onto a directional label makes every reversed pair inconsistent (Soft ≈ 0), and collapse onto a symmetric label makes them all "consistent". Not yet verified: check the predicted-label distribution in the `dev.csv` files on CURC (the 0.5B smoke run predicted Forward on 440/456 val rows). If confirmed, it goes in the analysis.
+  - Re-running the 7B LoRA seeds on Dec 4 reproduced the Dec 3 dev scores exactly (F1w .8325/.8404/.8307), so a fixed seed reproduces the same result.
+  - Seven 1.5B `letters_*` prompt runs were logged twice, because a bundle job and single jobs overlapped on A100 and RTX Pro. Scores differ by ≤ .01 F1w (bf16 numerics on different GPUs). `make_tables` keeps the latest entry per run folder.
+  - Caveat for Limitations: BACKWARD's answer word is "Reverse" (since "Backward" is two tokens), which may bias zero-shot predictions. The `letters_*` variants are the control.
+- **External resources used:** Qwen2.5-1.5B, Qwen2.5-7B, Qwen2.5-1.5B-Instruct, Qwen2.5-7B-Instruct (Hugging Face, Apache-2.0); libraries: transformers, PEFT (LoRA). No external data; few-shot examples come from the grouped train part only.
