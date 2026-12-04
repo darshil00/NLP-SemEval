@@ -11,7 +11,7 @@ set -euo pipefail
 STEP=${1:?usage: run_encoders.sh e1|e6|final|e3|e7}
 mkdir -p logs
 SUBMIT="sbatch scripts/curc/train_encoder.slurm"
-BATCH="sbatch scripts/curc/train_batch.slurm"
+BATCH="sbatch"
 [ "${DRY:-0}" = 1 ] && SUBMIT="echo $SUBMIT" && BATCH="echo $BATCH"
 mkdir -p logs/plans
 # fresh plan file for a batch job (one dico.train argument line per run); prints its path
@@ -45,7 +45,7 @@ final)
   for m in "${BEST1:?set BEST1}" "${BEST2:?set BEST2}"; do
     plan=$(plan_file "final_$m")
     for sd in $SEEDS; do echo "--model $m --seed $sd --exp E1 $HP" >> "$plan"; done
-    $BATCH $(batch_time "$m" 3) "$plan"
+    $BATCH $(batch_time "$m" 3) scripts/curc/train_batch.slurm "$plan"
   done ;;
 e3)
   # E3 "off" arm = the final E1 runs of BEST1 (same hyperparameters, lambda 0), so only the "on"
@@ -54,7 +54,7 @@ e3)
   for sd in $SEEDS; do
     echo "--model $BEST1 --seed $sd --exp E3 $HP --consistency_loss ${LAMBDA:-0.5}" >> "$plan"
   done
-  $BATCH $(batch_time "$BEST1" 3) "$plan" ;;
+  $BATCH $(batch_time "$BEST1" 3) scripts/curc/train_batch.slurm "$plan" ;;
 e7)
   for f in 0.25 0.5; do
     $SUBMIT $LARGE_TIME --model "${BEST1:?set BEST1}" --seed 42 --exp E7 $HP --train_frac $f
