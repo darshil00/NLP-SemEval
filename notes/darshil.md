@@ -42,3 +42,9 @@ Template:
 ### 2026-12-04: CURC GPU queue estimates (no Colab)
 - **Why:** `sbatch --test-only` for a 30 min, 1-GPU job estimated starts of aa100 Dec 6 10:44, artxpro6000 Dec 6 15:36 (1g.24gb slice) / 17:37 (full GPU), ah200 Dec 9-10, al40 Dec 20; the A100 MIG slice request failed ("allocation failure"). gh200 (ARM) and ami100 (AMD) cannot run our x86 CUDA environment. We stay on CURC; looking at the partitions' free GPUs (`sinfo ... gresused`) to choose where to submit.
 - **Code:** added `dico/pick_best.py` (best encoders by VALIDATION F1) with a test; `train.py` enables bf16 autocast only on compute capability >= 8.
+
+### 2026-12-04: E1 submitted on artxpro6000 MIG slices
+- **Why there:** `sinfo -O ...gresused` showed free slices only on artxpro6000 (24 of 32 `1g.24gb`, 9 of 16 `2g.48gb`); every whole A100/H200/RTX 6000 was in use. `sbatch --test-only` had estimated Dec 6 for these, but jobs started within seconds, so the estimate is a conservative upper bound.
+- **Limits:** `sacctmgr show qos gpu-normal`: per-user caps 7 x `rtx_pro_6000_1g.24gb`, 4 x `rtx_pro_6000_2g.48gb`, 3 x `a100_80gb`, 3 x `l40`, 4 x `h200`, 6 x `a100-40gb`; group caps are higher, which explains the earlier `QOSGrpGRES` waits on aa100.
+- **Command:** `OPTS_BASE="--partition=artxpro6000 --gres=gpu:rtx_pro_6000_1g.24gb:1 --time=01:00:00" OPTS_LARGE="--partition=artxpro6000 --gres=gpu:rtx_pro_6000_2g.48gb:1 --time=01:30:00" bash scripts/run_encoders.sh e1` (jobs 36833586-91: bert-base, roberta-base, roberta-large, deberta-v3-base, deberta-v3-large, ModernBERT-base).
+- **Compute to disclose:** CURC Alpine, NVIDIA RTX PRO 6000 Blackwell MIG slices (1g.24gb for base models, 2g.48gb for large models).
