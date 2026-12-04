@@ -9,13 +9,16 @@ We use Track~1 (English) only. The training file has 3{,}042 rows: 1{,}282 rever
 We report the official weighted F1, SoftCons and HardCons from the shared-task scorer, called through a single wrapper that also writes a log line for every run. All tables are generated from these logs. Main-table configurations are reported as mean $\pm$ standard deviation over three seeds.
 
 \paragraph{Hyperparameters.}
-Encoders use a maximum length of 64 tokens, weight decay 0.01, warmup 6\% of the steps, dropout 0.1, and gradient clipping 1.0. Defaults are learning rate $2\times10^{-5}$, batch size 32 and up to 5 epochs; the epoch is selected on validation weighted F1. For the two best encoders we run an Optuna (TPE) search over learning rate ($10^{-5}$--$5\times10^{-5}$, log scale), number of epochs (3--6) and batch size (16 or 32) with validation weighted F1 as the objective; the best configuration is then retrained with three seeds. The consistency weight is $\lambda=[\ldots]$. % TODO: fill after E3.
+Encoders use a maximum length of 64 tokens, weight decay 0.01, warmup 6\% of the steps, dropout 0.1, and gradient clipping 1.0. Defaults are learning rate $2\times10^{-5}$, batch size 32 and 5 epochs; within a run, the epoch is selected on validation weighted F1. For the two best encoders (chosen by validation weighted F1 of the default runs) we run an Optuna (TPE) search with 12 trials over learning rate ($10^{-5}$--$5\times10^{-5}$, log scale), number of epochs (3--6) and batch size (16 or 32), with validation weighted F1 as the objective; the best configuration is then retrained with three seeds. % values below come from results/runs/E6_*/config.json
+The selected settings are learning rate $3.9\times10^{-5}$, batch size 32 and 5 epochs for DeBERTa-v3-base, and learning rate $1.5\times10^{-5}$, batch size 32 and 6 epochs for DeBERTa-v3-large. The consistency weight is $\lambda=0.5$ (not tuned).
 
-\paragraph{Learning curve.}
-We train on 25\%, 50\% and 100\% of the training pairs, sampling whole pairs (and unpaired rows at the same rate) from the training part of the split. % TODO: only if E7 is run.
+\paragraph{Seeds and failed runs.}
+Every configuration in the main tables uses seeds 42, 43 and 44, and we report the mean $\pm$ standard deviation. We never drop or replace a seed because of its development score. RoBERTa-large was unstable at the default learning rate (one of three seeds collapsed to a near-constant prediction); a second set of three runs at learning rate $10^{-5}$ reduced but did not remove the variance, and we report both. The Optuna search ran with seed 42, so the tuned settings were selected on the same seed that is also the first of the three reported seeds. For the remaining runs we fixed a restart rule in advance: a run whose validation weighted F1 is below 0.5 counts as diverged and is rerun once with the next unused seed, with the diverged run kept in the logs. No run met this criterion, so no restarts were needed.
+
+% E7 (learning curve over 25/50/100% of the training pairs) is a stretch experiment; reinstate a paragraph here only if it is run.
 
 \paragraph{Compute.}
-Encoder experiments were run on single A100 GPUs of the CU Boulder Alpine cluster. % TODO: add total GPU-hours from the SLURM logs.
+Encoder experiments were run on the CU Boulder Alpine cluster, on single MIG slices of NVIDIA RTX PRO 6000 GPUs (a 1g.24gb slice for the base models and a 2g.48gb slice for the large models), because whole A100 GPUs were unavailable within our time. Each training run took between about one and three minutes. % TODO: add total GPU-hours from sacct Elapsed.
 
 \paragraph{Disclosure of external resources.}
 We use the pretrained checkpoints \texttt{bert-base-uncased}, \texttt{roberta-base}, \texttt{roberta-large}, \texttt{microsoft/deberta-v3-base}, \texttt{microsoft/deberta-v3-large} and \texttt{answerdotai/ModernBERT-base} from the Hugging Face Hub. % TODO(Tanay): add Qwen2.5 checkpoints.
