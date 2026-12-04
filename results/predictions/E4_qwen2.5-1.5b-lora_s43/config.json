@@ -1,0 +1,57 @@
+{
+  "mode": "lora",
+  "model": "Qwen/Qwen2.5-1.5B",
+  "seed": 43,
+  "eval_batch_size": 32,
+  "lr": 0.0004,
+  "epochs": 5,
+  "batch_size": 16,
+  "weight_decay": 0.01,
+  "warmup": 0.06,
+  "max_length": 96,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "target_modules": "q_proj,k_proj,v_proj,o_proj",
+  "grad_checkpointing": true,
+  "best_epoch": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.0787,
+      "val_weighted_f1": 0.7772,
+      "seconds": 34.2
+    },
+    {
+      "epoch": 2,
+      "loss": 0.5332,
+      "val_weighted_f1": 0.4851,
+      "seconds": 15.5
+    },
+    {
+      "epoch": 3,
+      "loss": 0.4396,
+      "val_weighted_f1": 0.7591,
+      "seconds": 15.4
+    },
+    {
+      "epoch": 4,
+      "loss": 0.1633,
+      "val_weighted_f1": 0.7966,
+      "seconds": 15.6
+    },
+    {
+      "epoch": 5,
+      "loss": 0.0373,
+      "val_weighted_f1": 0.8131,
+      "seconds": 15.5
+    }
+  ],
+  "train_frac": 1.0,
+  "consistency_loss": 0.0,
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "val_weighted_f1": 0.8131,
+  "code_sha256": "0a4dada5cc75",
+  "seconds": 143.2
+}
