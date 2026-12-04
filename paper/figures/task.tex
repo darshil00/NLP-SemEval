@@ -1,0 +1,28 @@
+% Task illustration (Aditya). TikZ, so it stays editable on Overleaf.
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, every node/.style={inner sep=2pt},
+  phr/.style={draw, rounded corners=2pt, minimum height=1.4em, fill=gray!8},
+  lab/.style={font=\scriptsize\bfseries}]
+  % original order
+  \node[phr] (a1) at (0,0) {A black dog};
+  \node[phr] (a2) at (2.35,0) {A dog};
+  \draw[-{Latex}] (a1) -- node[above, lab] {FWD} (a2);
+  % reversed order
+  \node[phr] (b1) at (0,-0.85) {A dog};
+  \node[phr] (b2) at (2.35,-0.85) {A black dog};
+  \draw[-{Latex}] (b1) -- node[above, lab] {BWD} (b2);
+  % rev link
+  \draw[decorate, decoration={brace, amplitude=4pt}] (3.2,0.25) -- (3.2,-1.1)
+    node[midway, right=5pt, align=left, font=\scriptsize]
+    {gold: $y_2=\mathrm{rev}(y_1)$\\SoftCons: $\hat y_2=\mathrm{rev}(\hat y_1)$\\HardCons: $\hat y_1=y_1 \wedge \hat y_2=y_2$};
+  % NEG singleton
+  \node[phr] (c1) at (0,-1.85) {Black bird};
+  \node[phr] (c2) at (2.35,-1.85) {Blue bird};
+  \draw[-{Latex}] (c1) -- node[above, lab] {NEG} (c2);
+  \node[right=0.3 of c2, font=\scriptsize, align=left] {one order only;\\F1 only};
+\end{tikzpicture}}
+\caption{DiCo-NLI items. Reversible pairs appear in both orders with linked labels, and the consistency metrics are computed over these pairs; NEGATIVE\_OTHER items appear once and count only toward weighted F1.}
+\label{fig:task}
+\end{figure}

@@ -1,7 +1,9 @@
-% ALL5 (all). Already known:
-%  - English only; dev doubles as our test set (official test labels hidden).
-%  - BWD answer word "Reverse" in prompting may bias zero-shot predictions (letters_* variants control for it).
-%  - The partner-existence artifact (Section 2) means NEG detection on this data is easier for any
-%    method that peeks at pair structure; we do not, but results may not transfer to unpaired data.
+% ALL5 draft (Aditya); everyone please review. Does not count toward the 5-page limit.
+% Results-dependent points to add after the freeze: seed variance of the best systems, and
+% whatever the error analysis shows we cannot fix (e.g. EQ vs. NEG).
 \section*{Limitations}
-TODO (all).
+\paragraph{Evaluation.} The official test labels are hidden, so all reported numbers are on the development set, which we used only once per final model; with 660 rows and 277 reversible pairs, differences of a few points can be within noise, which is why we report seed standard deviations and paired bootstrap intervals. We study only Track~1 (English); the Spanish, Basque and cross-lingual tracks may behave differently, especially for prompting.
+
+\paragraph{Data.} The phrases are short (about three tokens) and come from two domains, image captions and news headlines, so our findings on lexical cues and on directionality may not carry over to sentence-level or other-domain inference. The released data also has a structural artifact: every NEGATIVE\_OTHER item lacks a reversed partner (Section~\ref{sec:artifact}). We never use it, but scores on this data could be inflated for systems that do, and the consistency metrics say nothing about NEG items.
+
+\paragraph{Models and prompts.} Our compute budget allowed three seeds per main configuration and a small hyperparameter search for only the two strongest encoders and the LoRA learning rate. LLM results depend on prompt wording; in particular, the answer word for BACKWARD\_ENTAILMENT is \textit{Reverse}, because \textit{Backward} is not a single token, which may bias zero-shot predictions. The letter-based prompt variants serve as a control for this. Joint pair decoding requires both orders of a pair at prediction time, which a deployed system may not have.

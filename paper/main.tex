@@ -16,6 +16,10 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning}
+\usepackage{listings}
+\lstset{basicstyle=\scriptsize\ttfamily, breaklines=true, columns=fullflexible, frame=single}
 
 % Title format required by SemEval: "<Team> at SemEval-2027 Task 2: <descriptive title>".
 \title{TODO-Team at SemEval-2027 Task 2: Directionally Consistent Phrase-Level NLI with Encoders, LLMs and Joint Pair Decoding}
@@ -41,5 +45,8 @@
 \input{sections/ethics}
 
 \bibliography{custom}
+
+\appendix
+\input{sections/appendix}
 
 \end{document}

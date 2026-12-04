@@ -11,6 +11,9 @@ We report the official weighted F1, SoftCons and HardCons from the shared-task s
 \paragraph{Hyperparameters.}
 Encoders use a maximum length of 64 tokens, weight decay 0.01, warmup 6\% of the steps, dropout 0.1, and gradient clipping 1.0. Defaults are learning rate $2\times10^{-5}$, batch size 32 and up to 5 epochs; the epoch is selected on validation weighted F1. For the two best encoders we run an Optuna (TPE) search over learning rate ($10^{-5}$--$5\times10^{-5}$, log scale), number of epochs (3--6) and batch size (16 or 32) with validation weighted F1 as the objective; the best configuration is then retrained with three seeds. The consistency weight is $\lambda=[\ldots]$. % TODO: fill after E3.
 
+\paragraph{LLM member.} % DRAFT for Tanay to review (values are the defaults in dico/llm_lora.py and scripts/run_llm.sh).
+LoRA models are trained for up to 5 epochs with batch size 16, weight decay 0.01, 6\% warmup, maximum length 96, LoRA rank 16, $\alpha=32$ and dropout 0.05 on the query, key, value and output projections, with the frozen base weights in bfloat16, the trained parameters in float32, and gradient checkpointing. The learning rate is chosen per model size from $\{5\times10^{-5}, 10^{-4}, 2\times10^{-4}\}$ on validation weighted F1, and the best epoch is restored before predicting the development set. Zero-shot prompting is deterministic, so it is run once per variant; few-shot runs use three seeds, which select different in-context examples.
+
 \paragraph{Learning curve.}
 We train on 25\%, 50\% and 100\% of the training pairs, sampling whole pairs (and unpaired rows at the same rate) from the training part of the split. % TODO: only if E7 is run.
 
@@ -18,4 +21,4 @@ We train on 25\%, 50\% and 100\% of the training pairs, sampling whole pairs (an
 Encoder experiments were run on single A100 GPUs of the CU Boulder Alpine cluster. % TODO: add total GPU-hours from the SLURM logs.
 
 \paragraph{Disclosure of external resources.}
-We use the pretrained checkpoints \texttt{bert-base-uncased}, \texttt{roberta-base}, \texttt{roberta-large}, \texttt{microsoft/deberta-v3-base}, \texttt{microsoft/deberta-v3-large} and \texttt{answerdotai/ModernBERT-base} from the Hugging Face Hub. % TODO(Tanay): add Qwen2.5 checkpoints.
+We use the pretrained checkpoints \texttt{bert-base-uncased}, \texttt{roberta-base}, \texttt{roberta-large}, \texttt{microsoft/deberta-v3-base}, \texttt{microsoft/deberta-v3-large} and \texttt{answerdotai/ModernBERT-base} and the Qwen2.5 checkpoints \texttt{Qwen/Qwen2.5-\{1.5B,7B\}} (LoRA) and \texttt{Qwen/Qwen2.5-\{1.5B,7B\}-Instruct} (prompting), all from the Hugging Face Hub. Licenses and the full disclosure list are in the Ethics and Disclosure section. % DRAFT for Darshil/Tanay to review (Qwen list added by Aditya).
