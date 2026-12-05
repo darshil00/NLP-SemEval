@@ -57,6 +57,13 @@ Overall the code looks solid. All 22 LLM tests pass locally (48/48 in the full s
 - [x] **Paper caveat:** "Reverse" as the BACKWARD answer word (because "Backward" is two tokens) could bias zero-shot predictions. Mention it in Limitations; the `letters_*` variants act as the control. → Noted in `notes/tanay.md` for Limitations. The letters variants are logged as the control.
 - [x] **Tracker:** C2 is still `review`, but #6 is merged. Mark it done and track the CURC runs under R2. → Done.
 
+### SoftCons analysis + shared-task rule 1, by Tanay, 2026-12-04 → for Aditya (R3), FYI Darshil
+Analysis of the 7B LoRA dev predictions (seed 43, chosen on val), read from `results/predictions/`:
+- [ ] **NEG is the main source of SoftCons failures:** 232 of 277 reversible pairs are consistent (SoftCons .838). Of the 45 failures, 29 have a NEGATIVE_OTHER prediction on one or both sides, 14 are EQ against FWD/BWD, and 2 are FWD/FWD or BWD/BWD. The official scorer counts any NEG on a reversible pair as inconsistent, including NEG/NEG. Item-level, the six largest errors all involve NEG (EQ→NEG 15, NEG→EQ 15, NEG→FWD 13, FWD→NEG 12, NEG→BWD 12, BWD→NEG 11). Across the 7B seeds, more NEG predictions on related items go with lower SoftCons (23/38/52 → .866/.838/.816). Useful for the error analysis.
+- [ ] **CodaBench Terms, rule 1, likely rules out E2 joint decoding as part of a "rules-followed" system:** "Systems must not use … the link between an instance and its reversed counterpart … Consistency must come from the model, not from a step that copies or mirrors one prediction onto another" (competition 18038, Terms page; test files will have no `pair_id`). Suggest reporting E2 only as a labelled oracle analysis, and keeping argmax as the main system. Team decision, since `CLAUDE.md` still allows the joint decoder.
+- [ ] **Rule-compliant ways to raise SoftCons**, all chosen on val: a NEG bias on the saved probabilities (Tanay, next), the consistency loss (E3), the E5 ensemble, and longer LoRA training. Note that swap augmentation adds almost nothing here, because train already contains both directions of all 1,282 reversible pairs; only the 478 NEG rows are one-way.
+Details and figures: `notes/tanay.md` (2026-12-04 SoftCons entry). The Qwen `.npy` files will be added to `results/predictions/` per the updated `CLAUDE.md` rule.
+
 ## Decisions
 | Date | Decision |
 |------|----------|
