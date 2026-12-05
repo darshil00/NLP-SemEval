@@ -1,423 +1,196 @@
-<p align="center">
-  <img align="center" src="static/figures/logo.png" style="width: 100%; height: auto;" />
-</p>
+# SemEval Project Team 18 at SemEval-2027 Task 2 (DiCo-NLI), Track 1 (English)
 
-# SemEval 2027 Task 2: Directional-Consistent Fine-Grained Natural Language Inference (DiCo-NLI)
+This is the code for our NLP course final project, a system for **SemEval-2027 Task 2: Directionally Consistent Fine-Grained NLI (DiCo-NLI)**, Track 1 (English).
+The team is Aditya Gupta, Tanay Raj and Darshil Shah, at the University of Colorado Boulder.
 
-DiCo-NLI is a multilingual shared task on **directional consistency** in fine-grained natural language inference. Given an ordered pair of phrases, systems predict equivalence, forward entailment, backward entailment, or another semantic relation. Each reversible source pair is evaluated in both directions, enabling joint measurement of classification performance and compatibility with the deterministic label-reversal mapping. The benchmark covers English, Spanish, Basque, and mixed-language settings, with source-pair-level splits that prevent directional and cross-lingual leakage. Official evaluation reports three main scores: Weighted F1, SoftCons, and HardCons.
+Every number in our paper comes from a line in `results/log/*.jsonl`, written with the official scorer. The paper's tables and figures are generated from those logs by the scripts in `dico/analysis/`. The final predictions and class probabilities are committed, so the headline results can be checked in a couple of minutes without a GPU (see [Verify the results](#verify-the-results-no-gpu-about-2-minutes)).
 
-It aims to evaluate whether NLI systems make **consistent direction-sensitive decisions** over paired phrase instances. Following the spirit of [Berglund et al.'s Reversal Curse work](https://proceedings.iclr.cc/paper_files/paper/2024/hash/5178b2f2d7c44aa390c0777dc77b3f0c-Abstract-Conference.html), the task treats reversal as a controlled stress test for semantic generalization: a system should not only identify the correct relation for an ordered phrase pair, but also produce the compatible relation when the same pair is presented in the opposite direction. The task is inspired by reversal-based evaluation, but it is not a direct test of Berglund-style parametric factual reversal.
+## The task in brief
 
-**If you use our data, starter kit, or evaluation scripts please cite:**
+Each item is an ordered pair of short phrases `(text1, text2)`. A system predicts one of four labels:
 
-```bibtex
-TODO: add official task citation once available.
-```
+| Label | Meaning | Example |
+|---|---|---|
+| `EQUIVALENCE` (EQ) | same meaning | *Red double decker bus* / *A red two story bus* |
+| `FORWARD_ENTAILMENT` (FWD) | text1 entails text2 (text1 is more specific) | *A black dog* → *A dog* |
+| `BACKWARD_ENTAILMENT` (BWD) | text2 entails text1 | *A dog* → *A black dog* |
+| `NEGATIVE_OTHER` (NEG) | unrelated, contradictory or only loosely related | *Black bird* / *Blue bird* |
 
-- **Competition website:** [CodaBench development phase](https://www.codabench.org/competitions/18038/).
-- **Questions or issues:** open a [GitHub issue](../../issues) or email `inigo.lopez@ehu.eus`.
-- **Trial data:** [`trial_data/`](trial_data/).
-- **Training/development data:** [`final_data/`](final_data/).
-- **Evaluation scripts:** [`evaluation_functions/`](evaluation_functions/).
-- **Starter kit:** [`starter_kit/`](starter_kit/).
-- **Data release:** training/development data are available in this repository; the final Zenodo archive will be added after the official evaluation phase.
-- **Task status:** accepted for SemEval 2027.
+**Pairs in both orders.** Every EQ, FWD or BWD pair also appears in the reverse order. The two labels are linked: EQ stays EQ, and FWD and BWD swap.
 
-# News
+**Metrics.** The official scorer reports three scores:
+- **Weighted F1:** item-level accuracy over the four labels.
+- **SoftCons:** whether the two predictions for a pair agree with each other, whatever the gold labels are.
+- **HardCons:** whether both orders of a pair are predicted correctly.
 
-- **2026-07-15:** Sample data ready.
-- **2026-07-28:** Starter kit code ready and smoke-tested on the trial data format.
-- **2026-09-08:** Training and development data ready.
-- **2026-09-08:** Task accepted for SemEval 2027.
-- **2026-09-08:** CodaBench development phase opened for experimental submissions and format testing.
+The data, the task definition and the official scorer are by the task organizers: https://github.com/ilopezgazpio/SemEval-2027-Task-X-DiCo-NLI (CodaBench: https://www.codabench.org/competitions/18038/). Their files are kept unmodified in `final_data/`, `trial_data/`, `evaluation_functions/` and `starter_kit/`.
 
-# Task Description
+## Our approach
 
-Standard NLI benchmarks usually evaluate whether a model predicts the correct label for a single ordered pair. DiCo-NLI adds a paired requirement: if a model predicts a relation for `(premise, hypothesis)`, its prediction for `(hypothesis, premise)` should be compatible with the logical reversal of that relation.
+- **Fine-tuned encoders** (`dico/train.py`). We train six cross-encoders: BERT-base, RoBERTa-base and -large, DeBERTa-v3-base and -large, and ModernBERT-base. The two best by validation F1 are then tuned with Optuna.
+- **LLMs** (`dico/llm_lora.py`). We use Qwen2.5-1.5B and Qwen2.5-7B in two ways:
+  - as LoRA-tuned four-way classifiers;
+  - prompted zero- and few-shot, comparing four prompt variants.
+- **Consistency loss** (`--consistency_loss λ`). Training batches are built from whole pairs. For each reversible pair we add a symmetric KL term that pushes the prediction for one order to match the reversed prediction for the other. We apply it to DeBERTa-v3-large and to both Qwen sizes, with λ = 0.5.
+- **Ensemble** (`dico/ensemble.py`). The final system averages member probabilities. The weights are chosen by grid search on the validation split, and each instance gets its own argmax.
+- **Joint pair decoding** (`dico/decode.py`). This chooses one label for both orders of a pair together. It is **an oracle analysis only**: it uses the link between an item and its reversed partner, which the task rules forbid at inference, so it is not part of our system.
 
-The task uses short phrase pairs derived from PhrasIS, a fine-grained phrase inference and similarity benchmark built from naturally occurring image captions and news headlines. PhrasIS follows the Interpretable STS annotation lineage: sentence-level STS examples are decomposed into aligned chunks, including noun phrases, verb chains, prepositional phrases, adverbial expressions, and other phrase-level units. DiCo-NLI is therefore phrase-level and compositional in this specific sense: it evaluates inference over semantic units built from smaller lexical and syntactic material, not isolated words and not full sentence pairs.
+### Main results
 
-DiCo-NLI focuses on the reversible subset of PhrasIS:
+These are on the development set, which we use as our test set. Each value is the mean ± sd over seeds 42, 43 and 44. All of them can be regenerated with `python -m dico.analysis.make_tables`.
 
-| Label | Reversed label |
-|-------|----------------|
-| `EQUIVALENCE` | `EQUIVALENCE` |
-| `FORWARD_ENTAILMENT` | `BACKWARD_ENTAILMENT` |
-| `BACKWARD_ENTAILMENT` | `FORWARD_ENTAILMENT` |
+| System | Weighted F1 | SoftCons | HardCons |
+|---|---|---|---|
+| Lexical logistic-regression baseline | 0.606 | 0.805 | 0.621 |
+| DeBERTa-v3-large, tuned | 0.818 ± 0.006 | 0.865 ± 0.022 | 0.819 ± 0.016 |
+| Qwen2.5-7B-Instruct, prompted (8 shots) | 0.537 ± 0.032 | 0.371 ± 0.086 | 0.331 ± 0.068 |
+| Qwen2.5-7B, LoRA | 0.835 ± 0.005 | 0.840 ± 0.025 | 0.823 ± 0.024 |
+| **Final: ensemble of DeBERTa-v3-large, DeBERTa-v3-base and Qwen2.5-7B LoRA with the consistency loss** | **0.847 ± 0.010** | **0.880 ± 0.017** | **0.858 ± 0.010** |
 
-The official data will also include negative/noise samples from PhrasIS. Any original PhrasIS label outside the reversible set above will be mapped to a single `NEGATIVE_OTHER` label. These items make the classification problem less dependent on a closed reversible-label subset and help test whether systems can separate directional entailment from weaker or unrelated semantic relations.
+The full table, the ablations (prompts, consistency loss, learning curve) and the paired-bootstrap tests are written to `paper/tables/`.
 
-Example:
-
-| Premise | Hypothesis | Label |
-|---------|------------|-------|
-| `Everyone is hungry` | `Someone is hungry` | `FORWARD_ENTAILMENT` |
-| `Someone is hungry` | `Everyone is hungry` | `BACKWARD_ENTAILMENT` |
-
-This design probes whether models rely on shallow similarity cues or maintain direction-aware semantic structure. A model may be correct on isolated items but inconsistent under reversal; it may also be internally consistent but wrong. DiCo-NLI reports both behaviors explicitly.
-
-The reversible English source subset used in the pilot contains 1,946 source phrase pairs and is close to balanced:
-
-| Gold label | Source pairs | Percentage |
-|------------|-------------:|-----------:|
-| `EQUIVALENCE` | 686 | 35.3 |
-| `FORWARD_ENTAILMENT` | 624 | 32.1 |
-| `BACKWARD_ENTAILMENT` | 636 | 32.6 |
-| **Total** | **1,946** | **100.0** |
-
-After adding the reversed counterpart for each source pair, the distribution remains balanced at the ordered-instance level: `EQUIVALENCE` maps to itself, while `FORWARD_ENTAILMENT` and `BACKWARD_ENTAILMENT` swap under the reversal operator.
-
-## Data Construction
-
-The repository provides sample/trial data and the public training/development
-release under documented data folders:
+## Repository layout
 
 ```text
-trial_data/
-  README.md
-  ...
-final_data/
-  README.md
-  train/
-  dev/
-  final_data_train.zip
-  final_data_dev.zip
+dico/                     our code
+  data.py                 loading, label algebra (rev), leakage-free grouped train/val split
+  evaluate.py             runs the official scorer and appends one JSON line to results/log/<who>.jsonl
+  baselines.py            E0: majority, random (label prior), lexical logistic regression
+  train.py                E1/E3/E6/E7: encoder fine-tuning, consistency loss, Optuna, learning curve
+  predict.py              re-create run outputs from a saved encoder checkpoint
+  pick_best.py            choose the encoders to tune by VALIDATION F1
+  llm_lora.py             E4: Qwen2.5 LoRA classifier and prompting (+ consistency loss)
+  ensemble.py             E5: validation-weighted probability ensemble
+  decode.py               E2: joint pair decoding (oracle analysis)
+  analysis/
+    make_tables.py        paper tables from the logs
+    figures.py            accuracy-vs-consistency figure
+    bootstrap.py          paired bootstrap significance tests
+    errors.py             confusion matrix, overlap/length buckets, error sample for hand labelling
+    data_stats.py         dataset statistics table
+tests/                    pytest suite (runs offline on tiny models)
+scripts/                  run_encoders.sh, run_llm.sh (Slurm job launchers), curc/ (CU Boulder Alpine setup and job files)
+results/
+  log/<who>.jsonl         every scored run: one line per prediction file (the source of all reported numbers)
+  predictions/<run>/      final runs: dev.csv, config.json, val_probs.npy, dev_probs.npy
+  hand_labels/            hand-labelled error categories for the final system (seed 42)
+paper/tables, paper/figures   generated tables and figures
+REPRODUCE.md              exact cluster commands behind the encoder results
+notes/                    per-member experiment notes (what was run, why, what was surprising)
+PLAN.md, TRACKER.md       project plan, task tracker and team decisions
 ```
 
-The public `final_data/` release contains organizer-provided train and
-development files for each track. The zipped files are convenience packages with
-the same contents as the corresponding folders. Participants may use either the
-folders directly or unpack the zip files.
+### Run IDs
 
-When browsing the task website, use the GitHub repository view to access the
-released files directly: [final_data on GitHub](https://github.com/ilopezgazpio/SemEval-2027-Task-X-DiCo-NLI/tree/main/final_data).
-Convenience downloads are also available as
-[train zip](https://github.com/ilopezgazpio/SemEval-2027-Task-X-DiCo-NLI/raw/main/final_data/final_data_train.zip)
-and
-[dev zip](https://github.com/ilopezgazpio/SemEval-2027-Task-X-DiCo-NLI/raw/main/final_data/final_data_dev.zip).
+A run folder is named `<exp>_<model>_s<seed>[_suffix]`, for example `E6_deberta-v3-large_s43` or `E7_deberta-v3-large_s42_f0.25`.
 
-Each public train/dev split contains three files per track:
+| Exp | What it is |
+|---|---|
+| E0 | Baselines (majority, random, lexical LR) |
+| E1 / E1b | Six encoders with default settings; E1b is RoBERTa-large at lr 1e-5 |
+| E2 | Joint pair decoding (oracle), applied to existing runs |
+| E3 | DeBERTa-v3-large + consistency loss (λ = 0.5) |
+| E4 | Qwen2.5 LoRA (`-lora`, `-lora-cl0.5` with the consistency loss) and prompting |
+| E5 | Ensembles |
+| E6 | Optuna-tuned DeBERTa-v3-base and -large |
+| E7 | Learning curve (25% / 50% of the training pairs) |
 
-```text
-dico_nli_<split>_<track>_participant_labeled.csv
-dico_nli_<split>_<track>_submission_template.csv
-dico_nli_<split>_<track>_reference.csv
-```
+Every run writes `results/runs/<run>/{val_probs.npy, dev_probs.npy, dev.csv, config.json}` and one log line. `config.json` holds all hyperparameters, the selected epoch and the validation score. `results/runs/` is not committed. The final runs are copied to `results/predictions/`.
 
-The `participant_labeled.csv` files contain the phrase pairs and labels for
-training, development, and local experiments. The `submission_template.csv`
-files show the required prediction format: `instance_id,label`. The
-`reference.csv` files are the gold reference files for the official scorer; they
-include `reverse_pair_id`, which is required to compute `SoftCons` and
-`HardCons`.
-
-The official test data and test gold labels are not included in this release.
-They will be distributed through the official evaluation process. Test gold
-labels will remain hidden during the competition and released only after the
-evaluation phase.
-
-Current public train/dev instance counts are:
-
-| Split | Track 1 English | Track 2 Spanish | Track 3 Basque | Track 4 Mixed multilingual |
-|-------|----------------:|----------------:|---------------:|---------------------------:|
-| Train | 3042 | 3042 | 3042 | 18252 |
-| Dev | 660 | 660 | 660 | 3960 |
-
-Current label counts are:
-
-| Split | Track(s) | `BACKWARD_ENTAILMENT` | `EQUIVALENCE` | `FORWARD_ENTAILMENT` | `NEGATIVE_OTHER` | Total |
-|-------|----------|----------------------:|--------------:|---------------------:|-----------------:|------:|
-| Train | 1/2/3 | 881 | 802 | 881 | 478 | 3042 |
-| Train | 4 | 5286 | 4812 | 5286 | 2868 | 18252 |
-| Dev | 1/2/3 | 190 | 174 | 190 | 106 | 660 |
-| Dev | 4 | 1140 | 1044 | 1140 | 636 | 3960 |
-
-The official split will be grouped by underlying source phrase pair. For every source pair `(A, B)`, all derived instances will be assigned to the same split: the original ordered item `(A, B)`, the reversed item `(B, A)`, Spanish and Basque translations, and mixed-language variants. This prevents leakage where one direction, language, or variant of a source pair appears in training while another appears in the official evaluation split.
-
-The final evaluation labels will be hidden during the competition and released only after the evaluation phase. We will also document provenance and audit exact or near-exact overlap with examples that appear in papers or public documentation. This does not make the benchmark contamination-free, but it makes the construction protocol explicit and reduces avoidable leakage.
-
-# Tracks
-
-DiCo-NLI will include four tracks.
-
-| Track | Name | Description |
-|-------|------|-------------|
-| 1 | English | Monolingual English phrase-pair NLI. |
-| 2 | Spanish | Monolingual Spanish phrase-pair NLI. |
-| 3 | Basque | Monolingual Basque phrase-pair NLI. |
-| 4 | Mixed multilingual | Premise and hypothesis may appear in any EN/ES/EU language combination. This track targets cross-lingual directional consistency. |
-
-The English, Spanish, and Basque tracks are independent monolingual tracks. Cross-lingual transfer is evaluated explicitly in the Mixed multilingual track. Participants may submit to any subset of tracks. Results will be reported per track. We will also report a monolingual macro-average over English, Spanish, and Basque, and an all-track macro-average over English, Spanish, Basque, and Mixed multilingual.
-
-The Spanish and Basque data will be produced from the English source items through translation plus bilingual expert verification. Candidate translations will be generated with multiple translation systems, including neural machine translation systems and selected translation-capable LLMs when licensing, cost, and reproducibility constraints permit. Automatic audits will flag exact source/target collapse, duplicated translated pairs, and relation-risk cases before human validation. Verification will check not only translation fidelity, but also whether the directional entailment relation is preserved after translation. Items whose relation is unstable after translation, or whose available translations collapse into trivial same-text pairs, will be corrected or removed from the official split. This filtering also helps make the final benchmark more challenging by removing pairs that become too easy after translation.
-
-For each target language, two bilingual annotators will independently validate a pilot audit of 100 source pairs. The audit will check phrase-level translation adequacy, preservation of the expected NLI label, and preservation of the reversed label after swapping premise and hypothesis. We will report raw agreement, Cohen's kappa, adjudication counts, and translation-induced label-flip rates. For the full release, each translated item will be reviewed by one bilingual annotator, with second-annotator adjudication for low-confidence, ambiguous, or relation-changing cases.
-
-# Evaluation
-
-Systems must predict one label for every ordered phrase pair:
-
-```text
-EQUIVALENCE
-FORWARD_ENTAILMENT
-BACKWARD_ENTAILMENT
-NEGATIVE_OTHER
-```
-
-The official scorer will report three main evaluation scores:
-
-| Metric | What it measures |
-|--------|------------------|
-| `Weighted F1` | Standard item-level label-prediction quality, computed as weighted F1 over all labels. |
-| `SoftCons` | Directional self-consistency under the reversal operator, independent of gold correctness. |
-| `HardCons` | Paired directional correctness under reversal: both directions must be predicted correctly. Because the reversed gold label is deterministic, this is a strict paired-accuracy measure over reversible pairs. |
-
-`NEGATIVE_OTHER` items will be included in the standard label-prediction evaluation. They will not be included in `SoftCons` or `HardCons`, which are defined only over reversible pairs with `EQUIVALENCE`, `FORWARD_ENTAILMENT`, and `BACKWARD_ENTAILMENT` labels.
-
-## Consistency Metrics
-
-`SoftCons` evaluates whether a system is internally consistent under reversal. It ignores the gold label and only checks whether the two predictions made by the same system are compatible with each other.
-
-For example, if a system predicts:
-
-| Premise | Hypothesis | Prediction |
-|---------|------------|------------|
-| `Everyone is hungry` | `Someone is hungry` | `FORWARD_ENTAILMENT` |
-| `Someone is hungry` | `Everyone is hungry` | `BACKWARD_ENTAILMENT` |
-
-then the pair is soft-consistent. The same would be true if the system predicted `EQUIVALENCE` in both directions. In contrast, predicting `FORWARD_ENTAILMENT` in both directions is not soft-consistent, because the reversed counterpart of `FORWARD_ENTAILMENT` is `BACKWARD_ENTAILMENT`.
-
-This metric is useful because a model can be self-consistent even when it is wrong. It separates directional stability from correctness.
-
-For an item `x` and its reversed counterpart `x_rev`, with system prediction function `f` and deterministic label-reversal operator `Rev`:
-
-```text
-SoftCons(x) = 1 iff f(x) = Rev(f(x_rev))
-```
-
-`HardCons` is stricter. It requires both predictions to match the gold labels. In practice, because the gold label of the reversed item is produced by a deterministic reversal operator, `HardCons` measures whether the system gets both members of the reversible pair correct. It changes the unit of evaluation from isolated ordered instances to complete reversible phrase-pair units.
-
-For example:
-
-| Premise | Hypothesis | Gold label | Prediction |
-|---------|------------|------------|------------|
-| `Everyone is hungry` | `Someone is hungry` | `FORWARD_ENTAILMENT` | `FORWARD_ENTAILMENT` |
-| `Someone is hungry` | `Everyone is hungry` | `BACKWARD_ENTAILMENT` | `BACKWARD_ENTAILMENT` |
-
-This pair receives `HardCons = 1`. If either direction is wrong, or if the two predictions are directionally incompatible, it receives `HardCons = 0`.
-
-The official result for each track will be reported as a three-score profile: `Weighted F1`, `SoftCons`, and `HardCons`. We will not treat one of these as the sole main metric; the task analysis will interpret systems by their joint accuracy, directional self-consistency, and paired-correctness behavior. Any CodaBench display ordering or additional summary field will be preannounced and will not replace the three official scores.
-
-In addition to per-track scores, the task overview will report two secondary aggregate profiles: a monolingual macro-average over English, Spanish, and Basque, and an all-track macro-average over English, Spanish, Basque, and Mixed multilingual. Each aggregate will average the three official scores separately with equal weight per selected track. These aggregates are summaries for analysis and do not replace the per-track official results.
-
-The scorer also returns diagnostic information such as macro-F1, accuracy, per-label precision/recall/F1, confusion matrices, reversible-pair counts, and a bounded list of pair-level errors.
-
-## Local Scoring
-
-Train and development `reference.csv` files are public so participants can run
-the official scorer locally before the evaluation phase. From a Python 3.10+
-environment, run:
+## Setup
 
 ```bash
-python3 -m evaluation_functions \
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install -r requirements.txt     # torch, transformers>=4.56,<5, peft, optuna, scikit-learn, ...
+pytest                                 # about 75 tests, offline, about 15 s
+```
+
+Python 3.10–3.12 works. On a Mac the code uses `mps`, and on the cluster it uses CUDA. Our cluster runs used PyTorch 2.15 (CUDA 13.2) and Transformers 4.57.6. For setting up on CU Boulder Alpine, see `notes/cluster_howto.md` and `scripts/curc/setup_env.sh`.
+
+## Verify the results (no GPU, about 2 minutes)
+
+**1. Re-score the final system with the official scorer.** The output should match the logged line for this run in `results/log/aditya.jsonl` (seed 42: weighted F1 0.8531, SoftCons 0.8736, HardCons 0.8520):
+
+```bash
+python -m evaluation_functions \
   --gold final_data/dev/dico_nli_dev_track1_reference.csv \
-  --predictions results/my_dev_track1_predictions.csv \
-  --output-dir results/dev_track1_scores
+  --predictions "results/predictions/E5_deberta-v3-large+deberta-v3-base+qwen7b-lora-cl_s42/dev.csv" \
+  --output-dir /tmp/dico_scores
 ```
 
-The prediction file must contain one row per `instance_id` and exactly two
-columns: `instance_id,label`. Test reference files will not be released during
-the competition.
+**2. Rebuild the final ensemble from the committed member probabilities.** The ensemble picks its weights on validation only, giving 0.2/0.1/0.7 and validation F1 0.8409. Its `dev.csv` is byte-identical to the committed one:
 
-Scores will be reported per track. We also plan to report model metadata in the task analysis, including:
-
-| Metadata | Values |
-|----------|--------|
-| Access regime | open-weight, commercial/API-based, private/closed, hybrid/ensemble |
-| Architecture family | encoder-only, decoder-only, encoder-decoder, other |
-| External data use | none, public data, private data |
-
-## Pilot Results
-
-The LREC pilot paper is available at https://lrec.elra.info/lrec2026-main-423. The pilot evaluated encoder-only, decoder-only, and encoder-decoder systems on the English reversal-aware benchmark. Representative results on the positive combined track show that the task is feasible but not saturated:
-
-| Architecture family | Representative model | Weighted F1 | SoftCons | HardCons |
-|---------------------|----------------------|----------:|---------:|---------:|
-| Encoder-only | DeBERTa v3-base | 0.75 | 0.84 | 0.79 |
-| Decoder-only | OPT-125M | 0.61 | 0.65 | 0.58 |
-| Encoder-decoder | BART-large | 0.68 | 0.80 | 0.72 |
-
-Family-level means show the same pattern:
-
-| Architecture family | Weighted F1 | SoftCons | HardCons |
-|---------------------|----------:|---------:|---------:|
-| Encoder-only | 0.713 +/- 0.031 | 0.770 +/- 0.049 | 0.721 +/- 0.048 |
-| Decoder-only | 0.583 +/- 0.038 | 0.568 +/- 0.060 | 0.498 +/- 0.070 |
-| Encoder-decoder | 0.655 +/- 0.024 | 0.768 +/- 0.025 | 0.693 +/- 0.019 |
-
-# Important Dates and Task Phases
-
-These dates follow the SemEval-2027 preliminary timetable.
-
-| Task | Date |
-|------|------|
-| ~~Sample data ready~~ | ~~15 July 2026~~ |
-| Final task acceptance notification | 8 September 2026 |
-| Final/training data ready | 8 September 2026 |
-| Evaluation data ready | 1 December 2026, internal deadline, not public release |
-| Evaluation start | 10 January 2027 |
-| Evaluation end | By 31 January 2027 |
-| Paper submission due | February 2027 |
-| Notification to authors | March 2027 |
-| Camera ready due | April 2027 |
-| SemEval workshop | Summer 2027, co-located with a major NLP conference |
-
-# How to Participate
-
-1. Register on the [CodaBench development phase](https://www.codabench.org/competitions/18038/) to test the submission format before the official evaluation phase.
-2. Choose one or more tracks: English, Spanish, Basque, or Mixed multilingual.
-3. Download the trial/final data from this repository once released.
-4. Build a system that outputs one label per ordered phrase pair.
-5. Validate your submission format with the official scorer/validator in [`evaluation_functions/`](evaluation_functions/).
-6. Submit predictions through CodaBench during the evaluation window.
-7. Submit a system description paper if you want your run to appear in the official SemEval ranking.
-
-The public repository already includes a lightweight starter kit:
-
-```text
-starter_kit/
-  README.md
-  requirements.txt
-  main.py
-  SLURM/
-  src/
+```bash
+mkdir -p results/runs && cp -r results/predictions/* results/runs/
+python -m dico.ensemble --seed 42 --name check --no_log --runs \
+  results/runs/E6_deberta-v3-large_s42 results/runs/E6_deberta-v3-base_s42 results/runs/E4_qwen2.5-7b-lora-cl0.5_s42
+cmp results/runs/E5_check_s42/dev.csv "results/predictions/E5_deberta-v3-large+deberta-v3-base+qwen7b-lora-cl_s42/dev.csv" && echo identical
 ```
 
-The starter kit provides a minimal Hugging Face fine-tuning pipeline, prediction CSV writer, optional official-scorer integration, pinned dependency file, environment setup instructions, and SLURM templates. It is intended to help participants validate the task format and run small local experiments, not to prescribe a required modeling approach.
+Seeds 43 and 44 work the same way. Each committed `results/predictions/E5_*/config.json` lists its members and weights.
 
-The official scorer and the starter kit's scorer integration require Python 3.10 or newer.
+**3. Regenerate the paper's tables and figure from the logs:**
 
-The trial data bundle currently includes scored random and majority baselines. The starter kit also documents smoke-test commands for representative small neural model families:
+```bash
+python -m dico.analysis.make_tables      # prints every system and writes paper/tables/{main,prompts,conloss,curve,bootstrap}.tex
+python -m dico.analysis.figures          # paper/figures/acc_vs_cons.{pdf,png}
+python -m dico.analysis.data_stats       # paper/tables/data_stats.tex
+```
 
-| Family | Smoke-test model | Purpose |
-|--------|------------------|---------|
-| Encoder-only | `distilbert-base-multilingual-cased` | Validate supervised encoder fine-tuning and scoring. |
-| Decoder-only | `EleutherAI/pythia-160m` | Validate decoder-only sequence-classification compatibility. |
-| Encoder-decoder | `google/mt5-small` | Validate encoder-decoder sequence-classification compatibility. |
+## Reproduce from scratch
 
-These neural commands are smoke tests only. They reuse trial data for technical validation and should not be interpreted as official baselines or model-quality claims.
+Training needs a GPU. Each command trains on the grouped training part, chooses the epoch and settings on the grouped validation part, predicts dev once, scores it with the official scorer and appends a log line. Add `--who <name>` to choose the log file.
 
-# Competition Rules and Terms
+```bash
+# Baselines (E0)
+python -m dico.baselines --who aditya
 
-<details>
-  <summary>1. Official ranking</summary>
+# Encoders (E1, then tuning, consistency loss and learning curve on the best ones by validation F1)
+python -m dico.train --model microsoft/deberta-v3-large --seed 42 --exp E1
+python -m dico.pick_best --exp E1 --seed 42 --top 2
+python -m dico.train --model microsoft/deberta-v3-large --seed 42 --exp E6 --optuna 12
+python -m dico.train --model microsoft/deberta-v3-large --seed 42 --exp E3 --consistency_loss 0.5
+python -m dico.train --model microsoft/deberta-v3-large --seed 42 --exp E7 --train_frac 0.5
 
-To be included in the official ranking, teams must submit a system description paper according to SemEval instructions. The official result will be based on the final selected submission for each track and will report the three main scores: `Weighted F1`, `SoftCons`, and `HardCons`. The task overview may also report monolingual and all-track macro-average profiles over these same three scores as secondary summaries.
-</details>
+# Qwen2.5 (E4): learning-rate grid on validation only, then final runs, prompting, consistency loss
+python -m dico.llm_lora --mode lora --model Qwen/Qwen2.5-7B --lr 1e-4 --val_only
+python -m dico.llm_lora --mode lora --model Qwen/Qwen2.5-7B --lr 1e-4 --seed 42 --grad_checkpointing
+python -m dico.llm_lora --mode lora --model Qwen/Qwen2.5-7B --lr 1e-4 --seed 42 --grad_checkpointing --consistency_loss 0.5
+python -m dico.llm_lora --mode prompt --model Qwen/Qwen2.5-7B-Instruct --shots 8 --prompt_variant names_defs --seed 42
 
-<details>
-  <summary>2. Submission limits</summary>
+# Ensemble (E5), joint-decoding oracle (E2), significance and error analysis
+python -m dico.ensemble --seed 42 --name deberta-v3-large+deberta-v3-base+qwen7b-lora-cl --runs <member run folders>
+python -m dico.decode --all
+python -m dico.analysis.bootstrap --a results/runs/<A> --b results/runs/<B>     # B - A, paired over pairs
+python -m dico.analysis.bootstrap --run results/runs/<run>                     # joint oracle vs argmax
+python -m dico.analysis.errors --run "results/runs/E5_deberta-v3-large+deberta-v3-base+qwen7b-lora-cl_s42"
+```
 
-Submission limits for the current development phase and the future official evaluation phase will be configured on CodaBench and announced before each phase.
-</details>
+Some notes:
+- Every configuration in the paper was run with seeds 42, 43 and 44.
+- The batch launchers that ran all of them on the cluster are `scripts/run_encoders.sh` (steps `e1 seeds e6 tuned e3 e7`) and `scripts/run_llm.sh` (steps `tune lora prompt fewshot cl`). Set `DRY=1` to print the job commands without submitting.
+- The selected hyperparameters are in each run's `config.json`. The exact cluster sequence for the encoders is in `REPRODUCE.md`.
+- The bootstrap comparisons in the paper are listed in `BOOT_ROWS` in `dico/analysis/make_tables.py`.
+- Run times on one RTX PRO 6000 MIG slice:
+  - an encoder run takes 1–3 minutes;
+  - a Qwen LoRA run takes about 1.6 minutes for 1.5B and 5 minutes for 7B on A100 80GB GPUs or the same slices.
 
-<details>
-  <summary>3. Data use</summary>
+## Experimental-validity rules the code enforces
 
-Participants may use external resources unless explicitly restricted in the final rules. All external data, models, prompts, retrieval sources, and training data must be documented in the system description paper.
-</details>
+- **Dev is our test set.** It is never used for training, early stopping, tuning, model selection or ensemble weights. All of these use a validation split of the training file: 15% of pairs, roughly stratified by label and **grouped by `pair_id`**, so the two orders of a pair are never split (`dico.data.grouped_split`). Dev is predicted once per final model.
+- **Only the official scorer is used.** Every score goes through `dico.evaluate` and is logged, and the tables are generated from the logs, never typed by hand.
+- **There is no partner-existence shortcut.** In the released data, every NEGATIVE_OTHER row lacks a reversed partner, so "this pair_id appears once" would reveal the label. No model, feature or decoder uses it. Models see one ordered pair at a time.
+- **No PhrasIS data is used,** per the task rules. We also use no external datasets and no API models. All models are open-weight Hugging Face checkpoints: `bert-base-uncased`, `roberta-base`, `roberta-large`, `microsoft/deberta-v3-base`, `microsoft/deberta-v3-large`, `answerdotai/ModernBERT-base`, `Qwen/Qwen2.5-{1.5B,7B}` and `Qwen/Qwen2.5-{1.5B,7B}-Instruct`.
+- **No seed was dropped or rerun because of its dev score.** Failed or unstable runs are documented in `REPRODUCE.md` and `notes/`.
 
-<details>
-  <summary>4. Test data and gold labels</summary>
+## Team and contributions
 
-Hidden evaluation labels must not be used during system development. Final gold labels will be released after the evaluation phase, together with the official scorer and data documentation.
-</details>
+| Member | Main contributions |
+|---|---|
+| Aditya Gupta | Data loading and grouped split, scoring/logging, baselines, ensemble, joint-decoding oracle, analysis (tables, figure, bootstrap, error analysis) |
+| Tanay Raj | Qwen2.5 LoRA and prompting, LLM consistency loss, consistency analysis |
+| Darshil Shah | Encoder training, consistency loss, Optuna tuning, learning curve, cluster pipeline |
 
-<details>
-  <summary>5. Public release of scores</summary>
+## Acknowledgments
 
-By submitting to the official competition, teams consent to the release of their scores on the competition platform, in the task overview paper, and in SemEval workshop materials.
-</details>
-
-<details>
-  <summary>6. Model and system reporting</summary>
-
-Teams must report whether their system uses open-weight models, commercial/API-based models, private/closed models, retrieval, external training data, prompt engineering, fine-tuning, or ensembling. This metadata is mandatory for task analysis but will not define separate official leaderboards by default.
-</details>
-
-<details>
-  <summary>7. Invalid submissions</summary>
-
-Organizers may withhold scores for incomplete, malformed, deceptive, duplicate, or rule-violating submissions.
-</details>
-
-<details>
-  <summary>8. Dataset disclaimer</summary>
-
-The dataset is provided for scientific research and shared-task evaluation. Organizers and affiliated institutions provide no warranty on dataset completeness or error-free annotation.
-</details>
-
-# FAQs
-
-<details>
-  <summary>Is DiCo-NLI the same as the original Reversal Curse benchmark?</summary>
-
-No. The original Reversal Curse work tests parametric knowledge reversal: a model trained on `A is B` may fail to retrieve `B is A`. DiCo-NLI is inspired by that problem, but evaluates directional consistency in an NLI setting where both phrases are provided to the system.
-</details>
-
-<details>
-  <summary>Do I need to participate in all tracks?</summary>
-
-No. Teams may participate in one or more tracks.
-</details>
-
-<details>
-  <summary>Can I use LLMs?</summary>
-
-Yes. Open-weight, API-based, fine-tuned, prompted, and hybrid systems are allowed unless the final task rules introduce a specific restriction. The system description paper must document the setup.
-</details>
-
-<details>
-  <summary>Can I train on PhrasIS?</summary>
-
-The final data-use policy will be documented before the training phase. The official release will distinguish task training data from auxiliary resources and will require participants to report any use of PhrasIS or related public datasets. The official evaluation split will be grouped by source phrase pair so that training data does not contain another direction, language, or variant of a final-test pair.
-</details>
-
-<details>
-  <summary>Is this a compositionality benchmark?</summary>
-
-Only in a specific phrase-level sense. DiCo-NLI evaluates inference over composed phrase meanings inherited from the iSTS/PhrasIS chunk-alignment framework. It is not a controlled benchmark of arbitrary compositional generalization over generated syntactic templates.
-</details>
-
-<details>
-  <summary>How will the multilingual data be validated?</summary>
-
-Spanish and Basque items will be checked by bilingual annotators. The validation will include a relation-preservation audit: translated pairs must preserve the intended reversible label relation, not only literal translation quality.
-</details>
-
-<details>
-  <summary>Will final gold labels be released?</summary>
-
-Yes. Final gold labels are expected to be released after the official evaluation phase.
-</details>
-
-# Resources
-
-- SemEval-2027 call for task proposals: https://semeval.github.io/SemEval2027/cft
-- SemEval FAQ: https://semeval.github.io/faq.html
-- Trial data: [`trial_data/`](trial_data/)
-- Training/development data: [`final_data/`](final_data/)
-- Evaluation scripts: [`evaluation_functions/`](evaluation_functions/)
-- Starter kit: [`starter_kit/`](starter_kit/)
-- Assessing Logical Consistency in Fine-Grained NLI, LREC 2026 pilot paper: https://lrec.elra.info/lrec2026-main-423
-- PhrasIS: Phrase Inference and Similarity benchmark: https://doi.org/10.1093/jigpal/jzae037
-- The Reversal Curse: LLMs trained on "A is B" fail to learn "B is A": https://proceedings.iclr.cc/paper_files/paper/2024/hash/5178b2f2d7c44aa390c0777dc77b3f0c-Abstract-Conference.html
-
-# Organizers
-
-| Name | Role | Affiliation | Contact |
-|------|------|-------------|---------|
-| Inigo Lopez-Gazpio | Lead Organizer | HiTZ Basque Center for Language Technology - Ixa NLP Group, University of the Basque Country UPV/EHU | `inigo.lopez@ehu.eus` |
-| Jon F. Apaolaza | Co-Organizer | HiTZ Basque Center for Language Technology - Ixa NLP Group, University of the Basque Country UPV/EHU | `jonfelix.apaolaza@ehu.eus` |
-| Aitor Soroa | Advisory Organizer | HiTZ Basque Center for Language Technology - Ixa NLP Group, University of the Basque Country UPV/EHU | `a.soroa@ehu.eus` |
-| Rodrigo Agerri | Advisory Organizer | HiTZ Basque Center for Language Technology - Ixa NLP Group, University of the Basque Country UPV/EHU | `rodrigo.agerri@ehu.eus` |
+We thank the DiCo-NLI organizers for the data, the official scorer and the starter kit (`final_data/`, `evaluation_functions/`, `starter_kit/`, used unmodified). Training ran on the Alpine high-performance computing resource at the University of Colorado Boulder.
