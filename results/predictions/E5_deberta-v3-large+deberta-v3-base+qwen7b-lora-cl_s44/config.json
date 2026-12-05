@@ -1,0 +1,18 @@
+{
+  "exp": "E5",
+  "model": "deberta-v3-large+deberta-v3-base+qwen7b-lora-cl",
+  "seed": 44,
+  "members": [
+    "E6_deberta-v3-large_s44",
+    "E6_deberta-v3-base_s44",
+    "E4_qwen2.5-7b-lora-cl0.5_s44"
+  ],
+  "weights": [
+    0.4,
+    0.0,
+    0.6
+  ],
+  "select": "f1",
+  "step": 0.1,
+  "val_f1": 0.8434
+}
