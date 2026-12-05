@@ -125,3 +125,4 @@ Template:
 - **Code:** `make_tables` now groups by run folder minus seed. Joint lines (model = HF checkpoint) and argmax lines (model = Tanay's name) didn't line up before. It writes main/prompts/conloss/curve/bootstrap tables. The main-table prompt row is chosen by val F1. The figure shows 8 systems.
 - **Surprise:** the noisy NEG gold labels (e.g. "Nigeria lawmaker"/"Nigerian MP" = NEG) likely cap NEG accuracy.
 - **Paper:** ~6.5 content pages; needs about 1.5 pages of cuts.
+- 2026-12-05: committed the 9 E5 ensemble folders to `results/predictions/` (dev.csv, config.json with members/weights/val F1, val/dev probs; the oracle dev_joint.csv is not committed). Ethics compute fixed: encoders ran on RTX PRO 6000 MIG slices and Qwen on A100 80GB + MIG slices, not "A100s"; Qwen GPU-hours still TODO (Tanay).

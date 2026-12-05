@@ -1,0 +1,16 @@
+{
+  "exp": "E5",
+  "model": "deberta-v3-large+deberta-v3-base",
+  "seed": 43,
+  "members": [
+    "E6_deberta-v3-large_s43",
+    "E6_deberta-v3-base_s43"
+  ],
+  "weights": [
+    0.6,
+    0.4
+  ],
+  "select": "f1",
+  "step": 0.1,
+  "val_f1": 0.8288
+}
