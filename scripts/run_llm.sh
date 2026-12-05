@@ -6,8 +6,10 @@
 #   lora    final LoRA runs, 2 sizes x 3 seeds (set LR_1_5B / LR_7B from the tune step)
 #   prompt  zero-shot: deterministic, so 1 run per setting
 #   fewshot k = 4 and 8, 3 seeds (the seed picks the examples)
+#   cl      LoRA + consistency loss, fixed LAMBDA (default 0.5, as in the encoder E3), same tuned lr, 3 seeds
+#           (on/off ablation: the off arm is the existing lora runs)
 set -euo pipefail
-STEP=${1:?usage: run_llm.sh tune|lora|prompt|fewshot}
+STEP=${1:?usage: run_llm.sh tune|lora|prompt|fewshot|cl}
 mkdir -p logs
 SUBMIT="sbatch scripts/curc/llm.slurm"
 [ "${DRY:-0}" = 1 ] && SUBMIT="echo $SUBMIT"
@@ -33,5 +35,10 @@ fewshot)
   for size in $SIZES; do for v in $VARIANTS; do for k in 4 8; do for seed in 42 43 44; do
     $SUBMIT --mode prompt --model Qwen/Qwen2.5-$size-Instruct --shots $k --prompt_variant $v --seed $seed
   done; done; done; done ;;
+cl)
+  for seed in 42 43 44; do
+    $SUBMIT --mode lora --model Qwen/Qwen2.5-1.5B --grad_checkpointing --lr "${LR_1_5B:?set LR_1_5B}" --seed $seed --consistency_loss "${LAMBDA:-0.5}"
+    $SUBMIT --mode lora --model Qwen/Qwen2.5-7B --grad_checkpointing --lr "${LR_7B:?set LR_7B}" --seed $seed --consistency_loss "${LAMBDA:-0.5}"
+  done ;;
 *) echo "unknown step: $STEP"; exit 1 ;;
 esac

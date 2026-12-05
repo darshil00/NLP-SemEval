@@ -51,3 +51,10 @@ Template:
   - Train already contains both directions of all 1,282 reversible pairs (2,564 rows); only the 478 NEG rows are one-way. Swap augmentation is therefore nearly redundant.
   - Next: a NEG bias on probabilities, chosen on val, applied to dev once.
 - **External resources used:** none new.
+
+### 2026-12-04: R2 follow-up: consistency loss for Qwen LoRA (code)
+- **What / why:** `--consistency_loss λ` in `dico/llm_lora.py`, the same loss as the encoder E3 (`dico.train.make_batches` + `batch_loss` are reused, so there is one implementation): batches hold whole training pairs, loss = [Σ CE + λ Σ symKL(p_a, REV·p_b)] / n_rows, NEG rows get CE only. Motivation: 29 of the 45 inconsistent dev pairs involve NEG, and nothing in the plain LoRA loss ties the two directions together.
+- **Design (fixed before running, mirrors Darshil's E3):** λ = 0.5 fixed (not tuned), same tuned lr (1.5B 4e-4, 7B 1e-4), 5 epochs, best epoch on val, seeds 42/43/44. The off arm is the existing E4 LoRA runs. Run name `E4_qwen2.5-<size>-lora-cl0.5_s<seed>`; `consistency_loss` is in config and log, so make_tables keeps the arms apart. All runs are reported whatever they show.
+- **Checks:** λ = 0 reproduces the previous training exactly (bitwise-equal val probabilities and losses against main); new tests cover name/config/log, determinism, that λ > 0 changes training, and flag validation. Full suite: 70 passed, 2 skipped.
+- **Caveat to carry into the paper:** on deberta-v3-large the E3 gains were within one sd and absent on val (Darshil's notes), so a Qwen result is also needed before claiming the loss helps.
+- **Launcher:** `LR_1_5B=4e-4 LR_7B=1e-4 bash scripts/run_llm.sh cl` (add partition/GRES flags as needed).
