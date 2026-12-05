@@ -38,7 +38,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 |----|------|-------|--------|-------------|------------|-------|
 | A5.0 | Paper scaffold: `paper/main.tex` (ACL style), `paper/custom.bib` (25 verified refs), section stubs; Task and Data draft (`data.tex`); decoding paragraph in `system.tex`; bootstrap CIs and acc-vs-consistency figure | Aditya | review | a5/paper-scaffold | | Results/Analysis prose waits for results freeze |
 | T5.1 | Introduction and Related Work (incl. bibliography) | Tanay | todo | | R1–R3 | |
-| D5.1 | System and Experimental Setup; code README + fresh-clone reproduction check | Darshil | doing | d5/reproduce-update | R1–R3 | setup.tex and REPRODUCE.md filled from the real runs. Left: GPU-hours (sacct), Qwen disclosure (Tanay), system.tex LLM/decoding paragraphs (Tanay/Aditya), fresh-clone check after R3 |
+| D5.1 | System and Experimental Setup; code README + fresh-clone reproduction check | Darshil | doing | d5/reproduce-update | R1–R3 | setup.tex and REPRODUCE.md filled from the real runs. GPU-hours (1.1 slice-hours) and the E7 design paragraph are in setup.tex. Left: Qwen disclosure (Tanay), system.tex LLM/decoding paragraphs (Tanay/Aditya), fresh-clone check after R3 |
 | A5.1 | Results and Analysis | Aditya | todo | | R1–R3 | |
 | ALL5 | Abstract, Conclusion, Limitations, Ethics; cross-proofread | all | todo | | above | |
 
@@ -83,6 +83,7 @@ Details and figures: `notes/tanay.md` (2026-12-04 SoftCons entry). The Qwen `.np
 - 2026-12-04 Tanay: R2 done. All 62 E4 runs logged (#15): LoRA 1.5B/7B × 3 seeds, prompting 2 sizes × 4 variants × k∈{0,4,8}. LoRA ≈ .83 F1w at both sizes; prompting ≤ .54. Notes and findings in `notes/tanay.md`. Next: T5.1 (Intro + Related Work); LLM label-distribution check for R3.
 - 2026-12-02 Tanay: C2 code, tests and SLURM scripts written; local val-only smoke runs on Qwen2.5-0.5B. PR #6 open. Next: R2 on CURC (tune → lora, prompt, fewshot).
 - 2026-12-01 Tanay:
+- 2026-12-04 Darshil (late night): setup.tex now has the learning-curve paragraph and total GPU-hours. Waiting on Aditya (R3) for the decoding paragraph and the fresh-clone check; Tanay for Qwen checkpoints.
 - 2026-12-04 Darshil (night): E7 learning curve done (6 runs, 36 log lines): dev F1w 0.600 / 0.742 / 0.818 at 25 / 50 / 100% of the pairs; E7 folders with probabilities in results/predictions/. Next: setup.tex E7 paragraph + GPU-hours, fresh-clone check after R3.
 - 2026-12-04 Darshil (late): predictions with probabilities merged (#20), so Aditya can decode and ensemble from git; Tanay's E4 probabilities still to add. D5.1: setup.tex and REPRODUCE.md filled; waiting on R3 for the final numbers and the fresh-clone check.
 - 2026-12-04 Darshil (pm): R1 done: 30 runs logged, tuned deberta-v3 and E3 finished, no restarts needed. Best dev F1w: deberta-v3-large + consistency loss .827+-.014. roberta-large unstable (reported). Sending run folders to Aditya for R3. Next: README / fresh-clone check (D5.1).
