@@ -69,15 +69,13 @@ dico/                     our code
     errors.py             confusion matrix, overlap/length buckets, error sample for hand labelling
     data_stats.py         dataset statistics table
 tests/                    pytest suite (runs offline on tiny models)
-scripts/                  run_encoders.sh, run_llm.sh (Slurm job launchers), curc/ (CU Boulder Alpine setup and job files)
+scripts/                  run_encoders.sh, run_llm.sh (Slurm job launchers), curc/ (CU Boulder Alpine setup, job files, README)
 results/
   log/<who>.jsonl         every scored run: one line per prediction file (the source of all reported numbers)
   predictions/<run>/      final runs: dev.csv, config.json, val_probs.npy, dev_probs.npy
   hand_labels/            hand-labelled error categories for the final system (seed 42)
-paper/tables, paper/figures   generated tables and figures
+paper/tables, paper/figures   tables and figures generated from the logs (the paper itself is not part of this repository)
 REPRODUCE.md              exact cluster commands behind the encoder results
-notes/                    per-member experiment notes (what was run, why, what was surprising)
-PLAN.md, TRACKER.md       project plan, task tracker and team decisions
 ```
 
 ### Run IDs
@@ -105,7 +103,7 @@ uv pip install -r requirements.txt     # torch, transformers>=4.56,<5, peft, opt
 pytest                                 # about 75 tests, offline, about 15 s
 ```
 
-Python 3.10–3.12 works. On a Mac the code uses `mps`, and on the cluster it uses CUDA. Our cluster runs used PyTorch 2.15 (CUDA 13.2) and Transformers 4.57.6. For setting up on CU Boulder Alpine, see `notes/cluster_howto.md` and `scripts/curc/setup_env.sh`.
+Python 3.10–3.12 works. On a Mac the code uses `mps`, and on the cluster it uses CUDA. Our cluster runs used PyTorch 2.15 (CUDA 13.2) and Transformers 4.57.6. For setting up on CU Boulder Alpine, see `scripts/curc/README.md`.
 
 ## Verify the results (no GPU, about 2 minutes)
 
@@ -181,7 +179,7 @@ Some notes:
 - **Only the official scorer is used.** Every score goes through `dico.evaluate` and is logged, and the tables are generated from the logs, never typed by hand.
 - **There is no partner-existence shortcut.** In the released data, every NEGATIVE_OTHER row lacks a reversed partner, so "this pair_id appears once" would reveal the label. No model, feature or decoder uses it. Models see one ordered pair at a time.
 - **No PhrasIS data is used,** per the task rules. We also use no external datasets and no API models. All models are open-weight Hugging Face checkpoints: `bert-base-uncased`, `roberta-base`, `roberta-large`, `microsoft/deberta-v3-base`, `microsoft/deberta-v3-large`, `answerdotai/ModernBERT-base`, `Qwen/Qwen2.5-{1.5B,7B}` and `Qwen/Qwen2.5-{1.5B,7B}-Instruct`.
-- **No seed was dropped or rerun because of its dev score.** Failed or unstable runs are documented in `REPRODUCE.md` and `notes/`.
+- **No seed was dropped or rerun because of its dev score.** Failed or unstable runs are documented in `REPRODUCE.md`.
 
 ## Team and contributions
 

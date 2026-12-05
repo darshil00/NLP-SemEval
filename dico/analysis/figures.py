@@ -1,4 +1,4 @@
-"""Accuracy-vs-consistency figure from results/log/*.jsonl (R3).
+"""Accuracy-vs-consistency figure from results/log/*.jsonl.
 
     python -m dico.analysis.figures        # writes paper/figures/acc_vs_cons.{pdf,png}
 

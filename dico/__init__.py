@@ -1,1 +1,1 @@
-"""DiCo-NLI Track 1 course-project code. See PLAN.md and TRACKER.md."""
+"""DiCo-NLI (SemEval-2027 Task 2) Track 1 system: data, training, ensembling, decoding and analysis. See README.md."""

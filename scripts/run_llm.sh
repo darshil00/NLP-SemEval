@@ -1,5 +1,5 @@
 #!/bin/bash
-# Submit the E4 runs (R2, Tanay). Run from the repo root on CURC:
+# Submit the E4 (Qwen2.5) runs. Run from the repo root on CURC:
 #   bash scripts/run_llm.sh tune | lora | prompt | fewshot
 # Set DRY=1 to print the commands instead of submitting them.
 #   tune    learning-rate grid on val only (never reads dev); pick lr from config.json

@@ -1,4 +1,4 @@
-"""Paired bootstrap confidence intervals for differences between two systems on dev (R3).
+"""Paired bootstrap confidence intervals for differences between two systems on dev.
 
     python -m dico.analysis.bootstrap --run results/runs/E0_lexical_lr_s42            # joint vs argmax (E2)
     python -m dico.analysis.bootstrap --a results/runs/<lam0 run> --b results/runs/<lam run>   # B - A

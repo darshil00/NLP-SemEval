@@ -1,7 +1,5 @@
 """Score predictions with the official DiCo-NLI scorer and log the result.
 
-Owner: Aditya (A1.2).
-
 Every number in the paper must come from a line this module writes to
 results/log/<who>.jsonl.
 

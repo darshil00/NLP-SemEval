@@ -1,4 +1,4 @@
-"""C2 tests. They run offline on a tiny random Qwen2 model, except the real-tokenizer check,
+"""Tests for dico.llm_lora. They run offline on a tiny random Qwen2 model, except the real-tokenizer check,
 which is skipped when the Qwen tokenizer cannot be loaded."""
 
 import json
@@ -165,7 +165,7 @@ def test_lora_prediction_does_not_depend_on_batch_size(tiny, small):
     np.testing.assert_allclose(a, predict(val), atol=1e-5)
 
 
-# ------------------------------------------------------------------ consistency loss (R2)
+# ------------------------------------------------------------------ consistency loss
 
 def test_small_training_part_contains_pairs(small):
     """The consistency tests below are only meaningful if the training rows hold whole pairs."""

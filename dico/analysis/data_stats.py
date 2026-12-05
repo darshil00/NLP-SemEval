@@ -1,4 +1,4 @@
-"""Dataset statistics for the paper's Task and Data section (C3).
+"""Dataset statistics for the paper's Task and Data section.
 
     python -m dico.analysis.data_stats          # prints a table, writes paper/tables/data_stats.tex
 

@@ -1,4 +1,0 @@
-% ALL5 DRAFT (Aditya); everyone please review.
-\section{Conclusion}
-\label{sec:conclusion}
-For phrase-level directional inference in DiCo-NLI, fine-tuning matters more than model family: LoRA-tuned Qwen2.5 and tuned DeBERTa-v3 perform alike, prompting is far behind, and an ensemble of both families is our best system. Directional consistency improves slightly when it is trained for with a symmetric consistency loss, and much more when both orders are decoded jointly, which the task rules exclude from submissions. Because the models rarely reverse a direction, the remaining inconsistency is mostly about whether a pair is related at all, so better modelling of NEGATIVE\_OTHER, and cleaner labels for it, is the most promising next step.

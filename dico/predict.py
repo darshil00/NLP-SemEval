@@ -1,8 +1,6 @@
 """Run a saved encoder checkpoint on a split and write the run-output contract files.
 
-Owner: Darshil (C1).
-
-Contract (see PLAN.md): results/runs/<exp_id>/{val_probs.npy, dev_probs.npy, dev.csv, config.json}.
+Contract (see README.md): results/runs/<exp_id>/{val_probs.npy, dev_probs.npy, dev.csv, config.json}.
 Columns follow dico.data.LABELS; rows sum to 1.
 
 CLI (re-create the contract files from a checkpoint saved by `dico.train --save_model`):
