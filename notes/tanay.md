@@ -58,3 +58,20 @@ Template:
 - **Checks:** λ = 0 reproduces the previous training exactly (bitwise-equal val probabilities and losses against main); new tests cover name/config/log, determinism, that λ > 0 changes training, and flag validation. Full suite: 70 passed, 2 skipped.
 - **Caveat to carry into the paper:** on deberta-v3-large the E3 gains were within one sd and absent on val (Darshil's notes), so a Qwen result is also needed before claiming the loss helps.
 - **Launcher:** `LR_1_5B=4e-4 LR_7B=1e-4 bash scripts/run_llm.sh cl` (add partition/GRES flags as needed).
+
+### 2026-12-05: R2 result: consistency loss for Qwen LoRA (λ = 0.5, on/off)
+- **What / why:** the on arm of the E3-style ablation for Qwen, designed in the 2026-12-04 entry (λ = 0.5 fixed in advance, same tuned lr, 5 epochs, best epoch on val, seeds 42/43/44). The off arm is the E4 LoRA runs. Predictions + probabilities for both arms are in `results/predictions/E4_qwen2.5-*-lora{,-cl0.5}_s*`. The dev scores below were re-checked from those files with the official scorer.
+- **Command / config:** `llm.slurm --mode lora --model Qwen/Qwen2.5-{1.5B,7B} --grad_checkpointing --lr {4e-4,1e-4} --seed {42,43,44} --consistency_loss 0.5` on RTX Pro 6000 MIG slices; about 1.6 min (1.5B) and 5 min (7B) per run. Code at cb41ae4.
+- **Result (dev, mean ± sd over 3 seeds; off → on):**
+  - 1.5B: F1w .824 ± .015 → .836 ± .008; SoftCons .829 ± .017 → .851 ± .011; HardCons .799 ± .017 → .828 ± .014.
+  - 7B: F1w .835 ± .005 → .824 ± .032; SoftCons .840 ± .025 → .860 ± .015; HardCons .823 ± .024 → .835 ± .004. Mean val F1w .829 → .833.
+  - Per seed, 7B on: F1w .842 / .788 / .843 (seed 43 picked epoch 3; val .822). 1.5B on: .827 / .841 / .841.
+- **Observations / surprises:**
+  - Consistency rises at both sizes (SoftCons +.02, HardCons +.01 to +.03), in the same direction as the encoder E3 (deberta-v3-large: Soft +.017, Hard +.014). Each difference is about one sd at 3 seeds, so it isn't conclusive alone, but the sign agrees across three models.
+  - F1 isn't reliably affected: +.012 at 1.5B, −.010 at 7B. The 7B drop comes from one seed (43, F1w .788); the other two seeds beat every plain 7B run. That seed is reported as is (it isn't diverged under the val < 0.5 rule).
+  - 7B + CL has the best HardCons of any single model so far (.835, vs .833 for deberta-v3-large E3) and the lowest HardCons sd (.004).
+  - With CL, 7B picks epoch 3–4 instead of 4–5, and 1.5B still picks epoch 5.
+  - Paper sentence (draft): "The consistency loss raised SoftCons and HardCons by about 0.01–0.03 for both Qwen sizes, matching the encoder result, with no reliable effect on weighted F1."
+- **For R3 (Aditya):** both 7B arms are ensemble candidates; choose on val. The NEG bias is applied inside the ensemble.
+- **Note:** the 6 log lines for these runs were left out of the merged commit by mistake (the edited log was stashed on CURC before the commit). They are added in a follow-up commit from CURC. Until then `make_tables` won't show the cl0.5 rows.
+- **External resources used:** none new.
