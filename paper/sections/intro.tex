@@ -1,6 +1,11 @@
-% T5.1 (Tanay). SemEval guidelines: say what the task is and why it matters, name the language,
-% cite the task paper \citep{dico-nli-2027}, summarize the approach and the key results, and give
-% the code URL.
+% DRAFT for Tanay to review (written by Aditya; Tanay owns the final text).
+% SemEval guidelines: what the task is and why it matters, the language, the task paper, the
+% approach, key results and the code URL. [TBD] slots are filled after the results freeze.
 \section{Introduction}
 \label{sec:intro}
-TODO (Tanay).
+Natural language inference (NLI) systems are usually judged one example at a time, yet entailment has logical structure that individual predictions can violate: if \textit{A black dog} entails \textit{A dog}, then \textit{A dog} should be judged as entailed by \textit{A black dog}, not as entailing it. Neural models, including large language models, are known to break such constraints \citep{wang2019swap, li-etal-2019-logic, berglund2024reversal}. SemEval-2027 Task~2, DiCo-NLI \citep{dico-nli-2027}, makes this measurable at the phrase level: each pair of short English phrases is labeled as equivalence, forward entailment, backward entailment or other, every reversible pair is presented in both orders, and systems are scored on accuracy (weighted F1) and on directional consistency across the two orders (SoftCons and HardCons).
+
+We participate in Track~1 (English) and ask three questions. How far do fine-tuned encoders and open LLMs get on phrase-level directional inference? Should consistency be learned during training, with a symmetric consistency term on paired batches, or imposed at prediction time, with joint decoding of the two orders? And do encoders and LLMs make different enough errors that combining them helps? Our system compares six cross-encoders, Qwen2.5 models fine-tuned with LoRA or prompted, a consistency-regularised training objective, joint pair decoding and a validation-weighted ensemble.
+
+% Findings sentences drafted by Aditya from the generated tables; Tanay to review.
+Fine-tuning matters far more than model family: LoRA-tuned Qwen2.5 and tuned DeBERTa-v3 reach similar weighted F1, while prompting the same LLMs stays far behind. A symmetric consistency loss raises SoftCons and HardCons slightly but consistently across an encoder and two LLM sizes, and an ensemble of encoders and the LLM is our best system. An oracle that decodes both orders of a pair together shows how much consistency is still missing, and most of the remaining inconsistency comes from NEGATIVE\_OTHER rather than from reversed directions. We also document a structural artifact of the released data that would make NEGATIVE\_OTHER trivially detectable, and we do not use it. Our code is available at \url{https://github.com/darshil00/NLP-SemEval}.

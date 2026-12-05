@@ -1,5 +1,6 @@
-% A5.1 (Aditya). Inputs: `python -m dico.analysis.errors --run <best run> --decoding joint`
-% (confusion matrix, F1 by overlap and length bucket, inconsistent pairs, errors_sample.csv).
+% A5.1 (Aditya). Inputs: `python -m dico.analysis.errors --run results/runs/E5_deberta-v3-large+deberta-v3-base+qwen7b-lora-cl_s42 --decoding argmax`
+% (confusion.csv, by_overlap.csv, by_length.csv, pair_consistency.csv, errors_sample.csv) and the
+% hand-labelled sample results/hand_labels/errors_E5_s42.csv.
 % Hand-labeled error categories (one per sampled error, column `category`):
 %   paraphrase    paraphrase with little or no lexical overlap
 %   specificity   direction of specificity / hypernymy misjudged (FWD vs BWD vs EQ)
@@ -7,7 +8,15 @@
 %   quantity      quantifier, number or negation
 %   knowledge     needs world knowledge
 %   noise         gold label looks wrong
+% TODO (Aditya): confirm the draft categories in the CSV (column labeled_by) and update the counts below.
 \section{Analysis}
 \label{sec:analysis}
-TODO (Aditya): confusion matrix, overlap/length buckets, error categories, what joint decoding
-fixes and what it cannot (NEG/NEG pairs).
+We analyse the final ensemble (seed 42, argmax), which makes 96 errors on the 660 development rows.
+
+\paragraph{NEGATIVE\_OTHER is the bottleneck.} The directional labels are rarely confused with each other: only three FORWARD/BACKWARD rows receive the opposite direction. Most errors involve NEGATIVE\_OTHER. Only 66 of the 106 NEG rows are recognised; the rest are labelled EQUIVALENCE (19) or as an entailment (21), and in the other direction 29 reversible rows are labelled NEG. These items are related phrases that differ in one detail (\textit{U.S.\ drone strike} / \textit{Pakistan drone strike}, \textit{Super typhoon} / \textit{Most powerful typhoon}), so deciding between ``equivalent'', ``more specific'' and ``only related'' is the hard part of the task, as the lexical baseline already suggested.
+
+\paragraph{Where consistency fails.} Under argmax, 35 of the 277 reversible pairs are inconsistent. In 23 of them at least one order is predicted NEG, and 11 mix EQUIVALENCE with a direction; only one predicts the same direction twice. The models thus almost never reverse the direction itself; inconsistency comes from the two orders landing on different sides of the EQ/NEG/entailment boundary. Joint decoding (oracle) repairs 19 of the 35 pairs, 16 of them to the correct labels. The remaining 16 become NEG/NEG, which the official SoftCons counts as inconsistent and which is always wrong here, because no reversible pair has gold label NEG. Training with the consistency loss moves in the same direction but recovers only a small part of this gap (Section~\ref{sec:results}).
+
+\paragraph{Overlap and length.} Errors concentrate on pairs with little word overlap (weighted F1 0.81 on the lowest-overlap third vs.\ 0.90 on the highest) and on long pairs (0.74 for pairs with nine or more tokens in total, vs.\ 0.86--0.89 otherwise).
+
+\paragraph{Error categories.} We hand-labelled 32 errors, eight per gold label. The largest group, 12, misjudges specificity: the model calls a pair an entailment when one phrase is merely longer (\textit{for granting asylum} / \textit{for asylum}, gold EQUIVALENCE), or equivalent when one phrase adds a detail (\textit{Two Asian men and a woman} / \textit{Two Asian men and Asian woman}). Eight look like annotation noise, four with gold NEG and four with an entailment label we find doubtful (\textit{Nigeria lawmaker} / \textit{Nigerian MP} is gold NEG; \textit{Saudis} / \textit{Saudi Women} is gold FORWARD). Five are related-but-not-equivalent pairs, four need world knowledge (\textit{stroke} / \textit{health problem}, \textit{a chocolate bar} / \textit{a candy bar}), two are low-overlap paraphrases and one is a number distinction (\textit{landing gear} / \textit{landing gears}). The noise share suggests that part of the remaining NEG error is a ceiling of the data rather than of the models.

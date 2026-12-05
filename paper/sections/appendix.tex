@@ -1,0 +1,85 @@
+% Appendix draft (Aditya). Does not count toward the 5-page limit.
+% Values here are the code defaults (dico/train.py, dico/llm_lora.py, scripts/run_*.sh). After the
+% results freeze, replace "chosen on validation" entries with the selected values from config.json.
+% Prompt text was generated from dico.llm_lora.instruction() / pair_text(); keep it verbatim.
+\section{Reproducibility details}
+\label{app:repro}
+
+\paragraph{Code.} All code, run scripts and result logs are at \url{https://github.com/darshil00/NLP-SemEval} (\texttt{REPRODUCE.md} lists the commands). Every number in the paper is a line in \texttt{results/log/*.jsonl} written by the official scorer, and the tables are generated from these logs.
+
+\paragraph{Software.} Python 3.12, PyTorch 2.15, Transformers 4.57, PEFT 0.22, scikit-learn 1.9, Optuna 5.1, NumPy 2.1 and pandas 3.1 (local environment; the cluster environment is installed from the same \texttt{requirements.txt}). % TODO (Darshil/Tanay): confirm the versions on CURC with `pip freeze`.
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+ & Encoders & Qwen2.5 LoRA \\
+\midrule
+Learning rate & $2\times10^{-5}$$^{\dagger}$ & $\{5\text{e-}5, 1\text{e-}4, 2\text{e-}4\}^{\ddagger}$ \\
+Epochs (max) & 5$^{\dagger}$ & 5 \\
+Batch size & 32$^{\dagger}$ & 16 \\
+Max length & 64 & 96 \\
+Weight decay & 0.01 & 0.01 \\
+Warmup & 6\% & 6\% \\
+Dropout & 0.1 (classifier) & 0.05 (LoRA) \\
+Grad.\ clipping & 1.0 & 1.0 \\
+LoRA $r$ / $\alpha$ & -- & 16 / 32 \\
+LoRA targets & -- & q, k, v, o proj. \\
+Precision & bf16 autocast & bf16 base, fp32 trained \\
+Model selection & \multicolumn{2}{c}{best epoch by validation weighted F1} \\
+Seeds & \multicolumn{2}{c}{42, 43, 44} \\
+\bottomrule
+\end{tabular}}
+\caption{Training hyperparameters. $^{\dagger}$Defaults; for the two best encoders, Optuna (TPE, 12 trials) searches the learning rate in $[10^{-5}, 5\times10^{-5}]$ (log), 3--6 epochs and batch size 16 or 32 on validation weighted F1. $^{\ddagger}$Grid searched per model size on validation weighted F1.}
+\label{tab:hparams}
+\end{table}
+
+\section{Prompts}
+\label{app:prompts}
+Prompting uses the chat template of the Instruct model. The system message is the instruction below; each few-shot example is a user turn with the pair and an assistant turn with its answer word; the test pair is the final user turn. We read the next-token probabilities of the four answer words. The \texttt{names\_defs} instruction is:
+\begin{lstlisting}
+Decide how the meaning of phrase 1 relates to the meaning of phrase 2.
+Options:
+Equal: equivalence - the two phrases mean the same thing
+Forward: forward entailment - phrase 1 entails phrase 2 (phrase 1 is more specific), but not the other way round
+Reverse: backward entailment - phrase 2 entails phrase 1 (phrase 2 is more specific), but not the other way round
+Other: negative or other - none of the above (unrelated, contradictory or only loosely related)
+Answer with exactly one of: Equal, Forward, Reverse, Other.
+\end{lstlisting}
+The \texttt{\_nodefs} variants drop the text after each label name, and the \texttt{letters\_} variants use A, B, C, D as answer words, for example (\texttt{letters\_nodefs}):
+\begin{lstlisting}
+Decide how the meaning of phrase 1 relates to the meaning of phrase 2.
+Options:
+A: equivalence
+B: forward entailment
+C: backward entailment
+D: negative or other
+Answer with exactly one of: A, B, C, D.
+\end{lstlisting}
+A user turn looks like:
+\begin{lstlisting}
+Phrase 1: A black dog
+Phrase 2: A dog
+\end{lstlisting}
+
+\section{Additional results}
+\label{app:prompts-results}
+Table~\ref{tab:prompts} lists every prompting setting and Table~\ref{tab:curve} the learning curve; both are generated from the same logs as Table~\ref{tab:main}. Zero-shot settings are deterministic and were run once; few-shot settings use three seeds, which select different in-context examples. The 1.5B model has erratic SoftCons at near-chance F1. A likely cause is that it collapses onto one answer word: a directional word makes every pair inconsistent, while \textit{Equal} makes every pair trivially consistent. % TODO (Tanay): verify from the predicted-label distribution of the prompt dev.csv files (notes/tanay.md, 2026-12-04), then state it as a finding or drop it.
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\columnwidth}{!}{\input{tables/prompts}}
+\caption{Prompting Qwen2.5-Instruct on dev (argmax), mean$_{\pm\text{sd}}$ over seeds.}
+\label{tab:prompts}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\columnwidth}{!}{\input{tables/curve}}
+\caption{Learning curve: tuned DeBERTa-v3-large trained on a fraction of the training pairs (whole pairs sampled per seed), dev, argmax.}
+\label{tab:curve}
+\end{table}
