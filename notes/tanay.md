@@ -40,3 +40,14 @@ Template:
   - Seven 1.5B `letters_*` prompt runs were logged twice, because a bundle job and single jobs overlapped on A100 and RTX Pro. Scores differ by ≤ .01 F1w (bf16 numerics on different GPUs). `make_tables` keeps the latest entry per run folder.
   - Caveat for Limitations: BACKWARD's answer word is "Reverse" (since "Backward" is two tokens), which may bias zero-shot predictions. The `letters_*` variants are the control.
 - **External resources used:** Qwen2.5-1.5B, Qwen2.5-7B, Qwen2.5-1.5B-Instruct, Qwen2.5-7B-Instruct (Hugging Face, Apache-2.0); libraries: transformers, PEFT (LoRA). No external data; few-shot examples come from the grouped train part only.
+
+### 2026-12-04: SoftCons error analysis of Qwen2.5-7B LoRA (dev, analysis only)
+- **What / why:** why SoftCons is .84, and which fixes are allowed. Analysis of existing predictions only; nothing new was trained or selected.
+- **Command / config:** seed 43 (val F1w .8293, tied with 44; the lower seed was chosen). Pairs taken from the dev reference; the scorer's rule is that a pair is consistent only for EQ/EQ or FWD/BWD (`evaluation_functions/metrics.py`).
+- **Result:** 232/277 pairs consistent. Of the 45 failures, 29 involve NEG, 14 are EQ vs FWD/BWD, 2 repeat a direction. Pair matrix (original → flipped): EQ/EQ 69, FWD/BWD 85, BWD/FWD 78, NEG/NEG 9, rest ≤ 5 each. Item-level top errors all involve NEG. 7B seeds: false-NEG on related items 23/38/52, SoftCons .866/.838/.816. The 1.5B seeds follow this less cleanly.
+- **Observations / surprises:**
+  - The model rarely confuses direction (2/277 pairs); the weak spot is related vs unrelated (NEG).
+  - The CodaBench Terms (rule 1) forbid using the instance–reverse link at inference, so E2 joint decoding can't count as a rules-followed system (flagged to Aditya in TRACKER review notes).
+  - Train already contains both directions of all 1,282 reversible pairs (2,564 rows); only the 478 NEG rows are one-way. Swap augmentation is therefore nearly redundant.
+  - Next: a NEG bias on probabilities, chosen on val, applied to dev once.
+- **External resources used:** none new.
