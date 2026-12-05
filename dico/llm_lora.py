@@ -9,13 +9,17 @@ Owner: Tanay (C2).
         --shots 4 --prompt_variant names_defs --seed 42
     # Tuning: --val_only never loads dev and logs nothing
     python -m dico.llm_lora --mode lora --lr 1e-4 --val_only
+    # LoRA + consistency loss (lambda chosen on val), same loss as dico.train (E3)
+    python -m dico.llm_lora --mode lora --model Qwen/Qwen2.5-7B --lr 1e-4 --consistency_loss 0.5
 
 Outputs follow the run contract in PLAN.md: val_probs.npy, dev_probs.npy, dev.csv and
 config.json in results/runs/<exp_id>/, then one line in results/log/<who>.jsonl.
 
 Rules kept here: rows are classified one at a time from (text1, text2), so pair_id and
 "has a partner" are never used; few-shot examples come only from the grouped train part;
-dev is loaded only after training and model selection are finished.
+dev is loaded only after training and model selection are finished. The consistency loss
+uses pairs of the *training* part only (both directions in one batch); at prediction time
+every row is still classified on its own.
 """
 
 from __future__ import annotations
@@ -43,8 +47,9 @@ from transformers import (
 )
 
 from dico.baselines import write_predictions
-from dico.data import ID2LABEL, LABEL2ID, LABELS, REPO_ROOT, grouped_split, load_split
+from dico.data import ID2LABEL, LABEL2ID, LABELS, REPO_ROOT, grouped_split, load_split, pair_index
 from dico.evaluate import score_and_log
+from dico.train import batch_loss, make_batches
 
 RUNS_DIR = REPO_ROOT / "results" / "runs"
 
@@ -234,10 +239,23 @@ def run_lora(args, tr, val, device, dtype):
     pad = tok.pad_token_id
     tr_x, val_x = encode(tok, tr, args.max_length), encode(tok, val, args.max_length)
     tr_y = torch.tensor(tr["label_id"].to_numpy())
+    lam = args.consistency_loss
+    # lam > 0: batches hold whole training pairs (dico.train.make_batches) so the loss can compare
+    # the two directions. lam == 0 keeps the original shuffling, so earlier runs reproduce exactly.
+    pairs = pair_index(tr.reset_index(drop=True)) if lam > 0 else []
+    pair_rng = random.Random(args.seed)
+
+    def epoch_batches(rng):
+        if lam > 0:
+            return make_batches(len(tr_x), pairs, args.batch_size, pair_rng, paired=True)
+        order = rng.permutation(len(tr_x))
+        return [(order[s : s + args.batch_size], []) for s in range(0, len(order), args.batch_size)]
 
     params = {n: p for n, p in model.named_parameters() if p.requires_grad}
     opt = torch.optim.AdamW(params.values(), lr=args.lr, weight_decay=args.weight_decay)
-    total = math.ceil(len(tr_x) / args.batch_size) * args.epochs
+    steps = (len(make_batches(len(tr_x), pairs, args.batch_size, random.Random(0), paired=True))
+             if lam > 0 else math.ceil(len(tr_x) / args.batch_size))
+    total = steps * args.epochs
     sched = get_linear_schedule_with_warmup(opt, int(args.warmup * total), total)
     rng = np.random.default_rng(args.seed)
 
@@ -246,12 +264,13 @@ def run_lora(args, tr, val, device, dtype):
     for epoch in range(1, args.epochs + 1):
         t0, losses = time.time(), []
         model.train()
-        order = rng.permutation(len(tr_x))
-        for s in range(0, len(order), args.batch_size):
-            rows = order[s : s + args.batch_size]
+        for rows, pos in epoch_batches(rng):
             with torch.autocast(device.type, dtype=dtype, enabled=dtype != torch.float32):
                 logits = model(**make_batch([tr_x[i] for i in rows], pad, device)).logits
-            loss = F.cross_entropy(logits.float(), tr_y[rows].to(device))
+            if lam > 0:
+                loss = batch_loss(logits, tr_y[rows].to(device), pos, lam)
+            else:
+                loss = F.cross_entropy(logits.float(), tr_y[rows].to(device))
             loss.backward()
             torch.nn.utils.clip_grad_norm_(params.values(), 1.0)
             opt.step()
@@ -318,7 +337,7 @@ def model_label(args) -> str:
     """Unique name per configuration, so make_tables never mixes two settings."""
     name = Path(args.model).name.lower()
     if args.mode == "lora":
-        return f"{name}-lora"
+        return f"{name}-lora" + (f"-cl{args.consistency_loss:g}" if args.consistency_loss > 0 else "")
     return f"{name}-prompt-{args.prompt_variant}-k{args.shots}"
 
 
@@ -338,10 +357,12 @@ def run(args) -> dict[str, Any]:
     np.save(args.out / "val_probs.npy", val_probs)
     shared = ("mode", "model", "seed", "eval_batch_size")
     keys = shared + (("lr", "epochs", "batch_size", "weight_decay", "warmup", "max_length", "lora_r",
-                      "lora_alpha", "lora_dropout", "target_modules", "grad_checkpointing")
+                      "lora_alpha", "lora_dropout", "target_modules", "grad_checkpointing",
+                      "consistency_loss")
                      if args.mode == "lora" else ("shots", "prompt_variant"))
     config = {k: getattr(args, k) for k in keys}
-    config.update(info, train_frac=1.0, consistency_loss=0.0, device=str(device), dtype=str(dtype),
+    config.update(info, train_frac=1.0, consistency_loss=args.consistency_loss if args.mode == "lora" else 0.0,
+                  device=str(device), dtype=str(dtype),
                   val_weighted_f1=round(weighted_f1(val["label_id"], val_probs), 4),
                   code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12])
     record: dict[str, Any] = {}
@@ -388,6 +409,8 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--target_modules", default="q_proj,k_proj,v_proj,o_proj")
     g.add_argument("--grad_checkpointing", action="store_true")
     g.add_argument("--save_adapter", action="store_true")
+    g.add_argument("--consistency_loss", type=float, default=0.0,
+                   help="lambda for the symmetric-KL pair term (as in dico.train, E3); 0 = off")
     g = ap.add_argument_group("prompt")
     g.add_argument("--shots", type=int, default=0)
     g.add_argument("--prompt_variant", default="names_defs", choices=PROMPT_VARIANTS)
@@ -398,6 +421,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     args = build_parser().parse_args(argv)
     if args.model is None:
         args.model = "Qwen/Qwen2.5-1.5B" + ("-Instruct" if args.mode == "prompt" else "")
+    if args.consistency_loss < 0:
+        raise SystemExit("--consistency_loss must be >= 0")
+    if args.mode == "prompt" and args.consistency_loss > 0:
+        raise SystemExit("--consistency_loss applies to --mode lora only")
     return args
 
 

@@ -163,3 +163,62 @@ def test_lora_prediction_does_not_depend_on_batch_size(tiny, small):
     a = predict(val)
     args.eval_batch_size = 1
     np.testing.assert_allclose(a, predict(val), atol=1e-5)
+
+
+# ------------------------------------------------------------------ consistency loss (R2)
+
+def test_small_training_part_contains_pairs(small):
+    """The consistency tests below are only meaningful if the training rows hold whole pairs."""
+    from dico.data import pair_index
+    tr, _ = llm_lora.grouped_split(None)
+    assert len(pair_index(tr)) > 0
+
+
+def test_lora_consistency_loss_is_recorded_in_name_config_and_log(tiny, small):
+    args = args_for(tiny, "lora", "--epochs", "1", "--lora_r", "2", "--consistency_loss", "0.5")
+    llm_lora.run(args)
+    assert args.out.name.endswith("-lora-cl0.5_s42")
+    cfg = json.loads((args.out / "config.json").read_text())
+    assert cfg["consistency_loss"] == 0.5
+    (_, kw), = small["logged"]
+    assert kw["model"].endswith("-lora-cl0.5") and kw["config"]["consistency_loss"] == 0.5
+
+
+def test_lora_without_consistency_loss_keeps_its_name(tiny, small):
+    args = args_for(tiny, "lora", "--epochs", "1", "--lora_r", "2")
+    llm_lora.run(args)
+    assert args.out.name.endswith("-lora_s42")
+    assert json.loads((args.out / "config.json").read_text())["consistency_loss"] == 0.0
+
+
+def test_lora_consistency_loss_is_deterministic(tiny, small):
+    args = args_for(tiny, "lora", "--epochs", "2", "--lora_r", "2", "--consistency_loss", "1")
+    args.out = llm_lora.RUNS_DIR
+    tr, val = llm_lora.grouped_split(None)
+    runs = []
+    for _ in range(2):
+        llm_lora.set_seed(args.seed)
+        probs, _, info = llm_lora.run_lora(args, tr, val, torch.device("cpu"), torch.float32)
+        runs.append((probs, info["best_epoch"]))
+    np.testing.assert_allclose(runs[0][0], runs[1][0], atol=1e-6)
+    assert runs[0][1] == runs[1][1]
+
+
+def test_consistency_loss_changes_training(tiny, small):
+    """lambda > 0 must actually change what is learned (paired batches + KL term)."""
+    tr, val = llm_lora.grouped_split(None)
+    out = []
+    for lam in ("0", "5"):
+        args = args_for(tiny, "lora", "--epochs", "1", "--lora_r", "2", "--lr", "0.05",
+                        "--consistency_loss", lam)
+        args.out = llm_lora.RUNS_DIR
+        llm_lora.set_seed(args.seed)
+        out.append(llm_lora.run_lora(args, tr, val, torch.device("cpu"), torch.float32)[0])
+    assert not np.allclose(out[0], out[1], atol=1e-6)
+
+
+@pytest.mark.parametrize("extra", [["--mode", "prompt", "--consistency_loss", "0.5"],
+                                   ["--mode", "lora", "--consistency_loss", "-1"]])
+def test_bad_consistency_loss_flags_are_rejected(extra):
+    with pytest.raises(SystemExit):
+        llm_lora.parse_args(extra)
