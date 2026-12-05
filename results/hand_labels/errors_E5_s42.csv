@@ -1,0 +1,33 @@
+instance_id,text1,text2,gold,pred,confidence,jaccard,length,category,labeled_by
+dico_phrasis_0001174__en-en__flipped,of wooden debris,of used wooden building materials,EQUIVALENCE,BACKWARD_ENTAILMENT,0.641,0.333,8,specificity,draft-aditya-to-confirm
+dico_phrasis_0000808__en-en__original,the dog of the beagle breed,A beagle,EQUIVALENCE,FORWARD_ENTAILMENT,0.7,0.167,8,specificity,draft-aditya-to-confirm
+dico_phrasis_0001174__en-en__original,of used wooden building materials,of wooden debris,EQUIVALENCE,FORWARD_ENTAILMENT,0.376,0.333,8,specificity,draft-aditya-to-confirm
+dico_phrasis_0000948__en-en__flipped,over police crackdown,over police violence,EQUIVALENCE,NEGATIVE_OTHER,0.96,0.5,6,eq_vs_related,draft-aditya-to-confirm
+dico_phrasis_0000950__en-en__original,to announce,to set out,EQUIVALENCE,NEGATIVE_OTHER,0.616,0.25,5,paraphrase,draft-aditya-to-confirm
+dico_phrasis_0001136__en-en__original,along a city path,on the street,EQUIVALENCE,FORWARD_ENTAILMENT,0.683,0.0,7,specificity,draft-aditya-to-confirm
+dico_phrasis_0000906__en-en__original,within the country's newly adopted constitution,On New Constitution,EQUIVALENCE,FORWARD_ENTAILMENT,0.648,0.1,11,specificity,draft-aditya-to-confirm
+dico_phrasis_0001069__en-en__flipped,for granting asylum,for asylum,EQUIVALENCE,FORWARD_ENTAILMENT,0.961,0.667,5,specificity,draft-aditya-to-confirm
+dico_phrasis_0000059__en-en__flipped,for costa concordia shipwreck disaster,over Costa Concordia disaster,FORWARD_ENTAILMENT,EQUIVALENCE,0.702,0.5,9,specificity,draft-aditya-to-confirm
+dico_phrasis_0000375__en-en__flipped,to deliver statement,to speak,FORWARD_ENTAILMENT,EQUIVALENCE,0.8,0.25,5,specificity,draft-aditya-to-confirm
+dico_phrasis_0000452__en-en__flipped,A small orange and white dog,A brownish and white dog,FORWARD_ENTAILMENT,NEGATIVE_OTHER,0.808,0.571,11,noise,draft-aditya-to-confirm
+dico_phrasis_0000497__en-en__flipped,of some runway,from the airport,FORWARD_ENTAILMENT,NEGATIVE_OTHER,0.965,0.0,6,knowledge,draft-aditya-to-confirm
+dico_phrasis_0001551__en-en__original,Saudis,Saudi Women,FORWARD_ENTAILMENT,BACKWARD_ENTAILMENT,0.897,0.0,3,noise,draft-aditya-to-confirm
+dico_phrasis_0000277__en-en__flipped,stroke,health problem,FORWARD_ENTAILMENT,NEGATIVE_OTHER,0.637,0.0,3,knowledge,draft-aditya-to-confirm
+dico_phrasis_0000198__en-en__flipped,a chocolate bar,a candy bar,FORWARD_ENTAILMENT,NEGATIVE_OTHER,0.601,0.5,6,knowledge,draft-aditya-to-confirm
+dico_phrasis_0001706__en-en__original,In Pakistan army,Pak army,FORWARD_ENTAILMENT,EQUIVALENCE,0.7,0.25,5,specificity,draft-aditya-to-confirm
+dico_phrasis_0001817__en-en__flipped,in water,down a river,BACKWARD_ENTAILMENT,NEGATIVE_OTHER,0.635,0.0,5,knowledge,draft-aditya-to-confirm
+dico_phrasis_0000059__en-en__original,over Costa Concordia disaster,for costa concordia shipwreck disaster,BACKWARD_ENTAILMENT,NEGATIVE_OTHER,0.628,0.5,9,specificity,draft-aditya-to-confirm
+dico_phrasis_0001940__en-en__flipped,eat,having a meal,BACKWARD_ENTAILMENT,EQUIVALENCE,0.996,0.0,4,specificity,draft-aditya-to-confirm
+dico_phrasis_0000499__en-en__original,inside and black and white furry enclosure,"inside a cow-schemed , fur-covered dome",BACKWARD_ENTAILMENT,NEGATIVE_OTHER,0.498,0.071,17,paraphrase,draft-aditya-to-confirm
+dico_phrasis_0000632__en-en__original,with its landing gear,with its landing gears,BACKWARD_ENTAILMENT,EQUIVALENCE,0.787,0.6,8,quantity,draft-aditya-to-confirm
+dico_phrasis_0001675__en-en__flipped,Rafa Nadal,ailing Nadal,BACKWARD_ENTAILMENT,EQUIVALENCE,0.652,0.333,4,noise,draft-aditya-to-confirm
+dico_phrasis_0000452__en-en__original,A brownish and white dog,A small orange and white dog,BACKWARD_ENTAILMENT,NEGATIVE_OTHER,0.778,0.571,11,noise,draft-aditya-to-confirm
+dico_phrasis_0001505__en-en__flipped,Two Asian men and a woman,Two Asian men and Asian woman,BACKWARD_ENTAILMENT,EQUIVALENCE,0.869,0.833,12,specificity,draft-aditya-to-confirm
+dico_phrasis_0002806__en-en__original,U.S. drone strike,Pakistan drone strike,NEGATIVE_OTHER,BACKWARD_ENTAILMENT,0.759,0.333,9,eq_vs_related,draft-aditya-to-confirm
+dico_phrasis_0002792__en-en__original,2 Turkish unions,Unions,NEGATIVE_OTHER,FORWARD_ENTAILMENT,0.79,0.333,4,noise,draft-aditya-to-confirm
+dico_phrasis_0002900__en-en__original,Australian senator,Australian lawmaker,NEGATIVE_OTHER,EQUIVALENCE,0.681,0.333,4,noise,draft-aditya-to-confirm
+dico_phrasis_0002251__en-en__original,Muslim Brotherhood Supreme Guide,Muslim Brotherhood group,NEGATIVE_OTHER,FORWARD_ENTAILMENT,0.955,0.4,7,eq_vs_related,draft-aditya-to-confirm
+dico_phrasis_0002492__en-en__original,Super typhoon,Most powerful typhoon,NEGATIVE_OTHER,EQUIVALENCE,0.594,0.25,5,eq_vs_related,draft-aditya-to-confirm
+dico_phrasis_0002623__en-en__original,as another dog,while another dog,NEGATIVE_OTHER,EQUIVALENCE,0.853,0.5,6,eq_vs_related,draft-aditya-to-confirm
+dico_phrasis_0002933__en-en__original,Nigeria lawmaker,Nigerian MP,NEGATIVE_OTHER,EQUIVALENCE,0.996,0.0,4,noise,draft-aditya-to-confirm
+dico_phrasis_0002493__en-en__original,Russia Pulled Back,of Russian Withdrawal,NEGATIVE_OTHER,EQUIVALENCE,0.67,0.0,6,noise,draft-aditya-to-confirm

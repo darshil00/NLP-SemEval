@@ -63,3 +63,23 @@ A user turn looks like:
 Phrase 1: A black dog
 Phrase 2: A dog
 \end{lstlisting}
+
+\section{Additional results}
+\label{app:prompts-results}
+Table~\ref{tab:prompts} lists every prompting setting and Table~\ref{tab:curve} the learning curve; both are generated from the same logs as Table~\ref{tab:main}. Zero-shot settings are deterministic and were run once; few-shot settings use three seeds, which select different in-context examples. The 1.5B model has erratic SoftCons at near-chance F1. A likely cause is that it collapses onto one answer word: a directional word makes every pair inconsistent, while \textit{Equal} makes every pair trivially consistent. % TODO (Tanay): verify from the predicted-label distribution of the prompt dev.csv files (notes/tanay.md, 2026-12-04), then state it as a finding or drop it.
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\columnwidth}{!}{\input{tables/prompts}}
+\caption{Prompting Qwen2.5-Instruct on dev (argmax), mean$_{\pm\text{sd}}$ over seeds.}
+\label{tab:prompts}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\columnwidth}{!}{\input{tables/curve}}
+\caption{Learning curve: tuned DeBERTa-v3-large trained on a fraction of the training pairs (whole pairs sampled per seed), dev, argmax.}
+\label{tab:curve}
+\end{table}

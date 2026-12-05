@@ -106,3 +106,22 @@ Template:
 - **Observations:**
   - **Page budget is tight.** Sections 1–5 already take about 3.5 pages, and Results and Analysis need about 1.5–2. Expect to trim Setup, which repeats the split description from Task and Data, and Related Work, or move the hyperparameter details to the appendix.
   - **The course AI-assistance statement is left as a team TODO** in `ethics.tex`.
+
+### 2026-12-04: R3 + A5.1 (results, analysis, oracle decision)
+- **Decision:** joint decoding (E2) uses the instance↔reverse link, which CodaBench rule 1 forbids at inference (Tanay's review note; I couldn't open the CodaBench page to check the quote myself). It's reported only as an oracle. The system is argmax.
+- **E2 (oracle):** `cp -r results/predictions/* results/runs/ && python -m dico.decode --all` on every run with probabilities. SoftCons rises for every model (≈ +4 to +17 points), HardCons never drops, F1 changes little.
+- **E5:** members and weights chosen on val only. Best by val: E6 DeBERTa-v3-large (.815) and Qwen-7B LoRA+CL (.833). Three ensembles fixed before looking at dev, each per seed (s42 with s42, …):
+  - large+base+Qwen-7B-CL: dev .847 ± .010 / .880 ± .017 / .858 ± .010 (final system);
+  - large+Qwen-7B-CL: .839 / .866 / .844;
+  - encoder-only large+base: .832 / .876 / .835.
+- **Bootstrap (per seed, 1000 resamples), mean diff and seeds significant:**
+  - consistency loss: DeBERTa-l Soft +.017 (1/3), Hard +.013 (0/3); Qwen-1.5B Soft +.022 (0/3), Hard +.029 (1/3); Qwen-7B Soft +.020 (1/3), Hard +.012 (1/3), F1 −.010 (one seed significantly worse);
+  - ensemble vs DeBERTa-l: F1 +.029 (2/3), Hard +.039 (2/3);
+  - oracle joint on the ensemble: Soft +.065 (3/3), Hard +.046 (3/3).
+- **Errors (ensemble s42, argmax):** 96/660.
+  - NEG recall 66/106; FWD↔BWD swaps only 3.
+  - 35 inconsistent pairs: 23 involve NEG, 11 EQ vs. direction, 1 same direction twice. Joint fixes 19 (16 fully correct); 16 end NEG/NEG.
+  - Draft categories for 32 sampled errors in `results/hand_labels/errors_E5_s42.csv`: specificity 12, noise 8, eq_vs_related 5, knowledge 4, paraphrase 2, quantity 1. **I still have to confirm these.**
+- **Code:** `make_tables` now groups by run folder minus seed. Joint lines (model = HF checkpoint) and argmax lines (model = Tanay's name) didn't line up before. It writes main/prompts/conloss/curve/bootstrap tables. The main-table prompt row is chosen by val F1. The figure shows 8 systems.
+- **Surprise:** the noisy NEG gold labels (e.g. "Nigeria lawmaker"/"Nigerian MP" = NEG) likely cap NEG accuracy.
+- **Paper:** ~6.5 content pages; needs about 1.5 pages of cuts.
