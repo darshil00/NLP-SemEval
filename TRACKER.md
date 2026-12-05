@@ -30,7 +30,7 @@ All three tasks depend only on merged code and the run-output contract in `PLAN.
 | ID | Task | Owner | Status | Branch / PR | Depends on | Notes |
 |----|------|-------|--------|-------------|------------|-------|
 | R1 | E1 six encoders × 1 seed → E6 Optuna on best two → final configs × 3 seeds; E3 consistency loss on/off on best encoder × 3 seeds; E7 learning curve (stretch) | Darshil | done | r1/results | C1 | 30 runs logged in results/log/darshil.jsonl (E1 x6 encoders x3 seeds, E1b roberta-large lr 1e-5, E6 deberta-v3 base+large tuned x3 seeds, E3 lambda 0.5 x3 seeds). Optuna on CURC artxpro6000 slices. E7 learning curve (25%/50% x 3 seeds) done: dev F1w .600/.742/.818 at 25/50/100%. 36 runs logged; predictions + probabilities of all runs in results/predictions/ |
-| R2 | E4 zero-shot and few-shot prompting; LoRA Qwen2.5-1.5B and 7B × 3 seeds; prompt ablation | Tanay | done | r2/qwen-results (#15) | C2 | All 62 dev runs logged. LoRA dev F1w: 1.5B .825 ± .015, 7B .835 ± .005; best prompting 7B names_defs k8 .537. Details in `notes/tanay.md` |
+| R2 | E4 zero-shot and few-shot prompting; LoRA Qwen2.5-1.5B and 7B × 3 seeds; prompt ablation | Tanay | done | r2/qwen-results (#15) | C2 | All 62 E4 runs logged + consistency-loss arm (λ 0.5, 6 runs). Dev F1w / Soft / Hard: 7B LoRA .835/.840/.823, 7B LoRA+CL .824/.860/.835, 1.5B LoRA+CL .836/.851/.828. Predictions + probs for all 12 LoRA runs in `results/predictions/`. Details in `notes/tanay.md` |
 | R3 | E2 joint decoding on every run; E5 ensemble; tables; error analysis (~30 hand-labeled errors) and figures | Aditya | todo | | C3, R1, R2 | |
 
 ## Report (writing starts after results freeze)
@@ -80,6 +80,7 @@ Details and figures: `notes/tanay.md` (2026-12-04 SoftCons entry). The Qwen `.np
 - 2026-12-02 Aditya: C3 code done (decode, ensemble, make_tables, errors, data_stats, tests); PR c3/decode-ensemble-analysis. E2 on E0 LR logged. Reviewed C2 (#6): looks correct; suggestions sent to Tanay. Next: R3 once C1/C2 runs land.
 - 2026-12-01 Aditya (pm): E0 done (`dico/baselines.py`). Lexical LR nearly matches bert-base, and EQUIV vs. NEG is the hard distinction. Next: E2 once T1.1 decode.py lands.
 - 2026-12-01 Aditya: setup merged (#2, #3). A0.1 done on CURC (bert-base dev F1w .630 / Soft .758 / Hard .643). Next: A1.1–A1.3.
+- 2026-12-05 Tanay: consistency loss for Qwen LoRA (λ 0.5, #26): SoftCons +.02 and HardCons +.01–.03 at both sizes, F1 mixed (one 7B seed low). Predictions + probs for both arms in `results/predictions/`. Log lines follow from CURC. Next: T5.1 Intro + Related Work.
 - 2026-12-04 Tanay: R2 done. All 62 E4 runs logged (#15): LoRA 1.5B/7B × 3 seeds, prompting 2 sizes × 4 variants × k∈{0,4,8}. LoRA ≈ .83 F1w at both sizes; prompting ≤ .54. Notes and findings in `notes/tanay.md`. Next: T5.1 (Intro + Related Work); LLM label-distribution check for R3.
 - 2026-12-02 Tanay: C2 code, tests and SLURM scripts written; local val-only smoke runs on Qwen2.5-0.5B. PR #6 open. Next: R2 on CURC (tune → lora, prompt, fewshot).
 - 2026-12-01 Tanay:
