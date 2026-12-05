@@ -1,5 +1,5 @@
 #!/bin/bash
-# A0.1: run the organizers' starter kit on CURC Alpine.
+# Run the organizers' starter kit on CURC Alpine.
 #   1) smoke test on trial Track 1 (pipeline check only)
 #   2) real run: Track 1 train -> official scoring on dev
 # Submit from the repo root:  sbatch scripts/curc/starter_kit_track1.slurm

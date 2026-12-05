@@ -1,10 +1,8 @@
 """E0 baselines for Track 1: majority, random (label-prior), lexical logistic regression.
 
-Owner: Aditya (A1.3).
-
     python -m dico.baselines --who aditya            # all baselines, 3 seeds, scored on dev + logged
 
-Protocol (see CLAUDE.md):
+Protocol (see README.md, experimental-validity rules):
 - Models are fit on the grouped train split; hyperparameters (LR's C) are chosen on the
   grouped validation split only. The chosen config is then refit on the full train set and
   scored once on dev (our held-out test set).
@@ -12,7 +10,7 @@ Protocol (see CLAUDE.md):
   row has a reversed partner (that would leak NEGATIVE_OTHER).
 
 Outputs: results/runs/E0_<name>[_s<seed>]/ with dev.csv and config.json; the lexical LR also
-writes val_probs.npy and dev_probs.npy (run contract in PLAN.md).
+writes val_probs.npy and dev_probs.npy (run-output contract in README.md).
     python -m dico.baselines --no_log                # rewrite run folders without logging
 """
 

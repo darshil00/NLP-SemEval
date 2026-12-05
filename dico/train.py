@@ -1,7 +1,5 @@
 """Fine-tune a HF encoder as a cross-encoder on Track 1 (E1, E3, E6, E7).
 
-Owner: Darshil (C1).
-
 Input is `[CLS] text1 [SEP] text2 [SEP]` -> AutoModelForSequenceClassification with 4 labels.
 Training uses only the grouped train part; the best epoch is chosen by weighted F1 on the
 grouped val part. Dev is never read during training or tuning: it is predicted once, after the
@@ -97,7 +95,7 @@ def make_batches(n_rows: int, pairs: list[tuple[int, int]], batch_size: int, rng
     paired=False: ordinary shuffled batches, no pair positions.
     paired=True: shuffle units (a pair is one unit holding both directions, an unpaired row is
     its own unit) and fill batches with whole units, so a pair is never split across batches.
-    The unpaired rows only get CE; being unpaired is never used as a signal (see CLAUDE.md).
+    The unpaired rows only get CE; being unpaired is never used as a signal (see README.md).
     """
     if not paired:
         idx = list(range(n_rows))

@@ -1,7 +1,5 @@
 """Track 1 data loading, label algebra, and leakage-free splitting.
 
-Owner: Aditya (A1.1).
-
 Usage:
     from dico.data import load_split, grouped_split, pair_index
     train = load_split("train")                  # pandas DataFrame
@@ -99,7 +97,7 @@ def pair_index(df: pd.DataFrame) -> list[tuple[int, int]]:
     directions present. Rows without a partner are simply not returned.
 
     NOTE: never use "row has no partner" as a feature or decision rule; it leaks
-    NEGATIVE_OTHER (see CLAUDE.md).
+    NEGATIVE_OTHER (see README.md).
     """
     out: list[tuple[int, int]] = []
     for _, group in df.groupby("pair_id"):

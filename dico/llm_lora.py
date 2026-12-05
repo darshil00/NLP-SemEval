@@ -1,7 +1,5 @@
 """Open-LLM member: Qwen2.5 as a 4-way classifier (experiment E4 + prompt ablation).
 
-Owner: Tanay (C2).
-
     # Fine-tune with LoRA (best epoch chosen on the grouped val split)
     python -m dico.llm_lora --mode lora --model Qwen/Qwen2.5-1.5B --seed 42
     # Ask the instruct model directly, with k labelled examples in the prompt
@@ -12,7 +10,7 @@ Owner: Tanay (C2).
     # LoRA + consistency loss (lambda chosen on val), same loss as dico.train (E3)
     python -m dico.llm_lora --mode lora --model Qwen/Qwen2.5-7B --lr 1e-4 --consistency_loss 0.5
 
-Outputs follow the run contract in PLAN.md: val_probs.npy, dev_probs.npy, dev.csv and
+Outputs follow the run-output contract in README.md: val_probs.npy, dev_probs.npy, dev.csv and
 config.json in results/runs/<exp_id>/, then one line in results/log/<who>.jsonl.
 
 Rules kept here: rows are classified one at a time from (text1, text2), so pair_id and

@@ -1,4 +1,4 @@
-"""Paper tables generated from results/log/*.jsonl (C3/R3). Never hand-type numbers.
+"""Paper tables generated from results/log/*.jsonl Never hand-type numbers.
 
     python -m dico.analysis.make_tables     # prints every system, writes paper/tables/*.tex
 

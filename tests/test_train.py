@@ -1,4 +1,4 @@
-"""C1 tests: consistency term, paired batching, and a tiny offline end-to-end run."""
+"""Tests for dico.train: consistency term, paired batching, and a tiny offline end-to-end run."""
 
 import json
 import random

@@ -1,7 +1,5 @@
 """Joint pair decoding for directional consistency (experiment E2).
 
-Owner: Aditya (C3).
-
 For every reversible pair (a, b) present in the evaluated file, choose one label L for the
 pair by maximizing
     log p_a(L) + log p_b(REV(L))
@@ -76,7 +74,7 @@ def pair_stats(before: np.ndarray, after: np.ndarray, pairs: list[tuple[int, int
 
 
 def load_run(run_dir: str | Path) -> dict[str, Any]:
-    """Read a run folder written under the run-output contract (PLAN.md)."""
+    """Read a run folder written under the run-output contract (README.md)."""
     run_dir = Path(run_dir)
     out: dict[str, Any] = {"dir": run_dir}
     for split in ("val", "dev"):

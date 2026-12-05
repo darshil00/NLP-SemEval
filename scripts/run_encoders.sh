@@ -1,5 +1,5 @@
 #!/bin/bash
-# Submit the encoder runs (R1, Darshil). Run from the repo root on CURC:
+# Submit the encoder runs. Run from the repo root on CURC:
 #   bash scripts/run_encoders.sh e1 | seeds | e6 | tuned | e3 | e7
 # Set DRY=1 to print the commands instead of submitting them.
 #   e1      six encoders x seed 42 (default hyperparameters)

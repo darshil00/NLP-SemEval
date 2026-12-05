@@ -1,5 +1,5 @@
 #!/bin/bash
-# E4: one Qwen2.5 run on CURC Alpine (C2, Tanay). Submit from the repo root. All arguments go
+# E4: one Qwen2.5 run on CURC Alpine. Submit from the repo root. All arguments go
 # straight to dico.llm_lora:
 #   sbatch scripts/curc/llm.slurm --mode lora --model Qwen/Qwen2.5-1.5B --seed 42
 #   sbatch scripts/curc/llm.slurm --mode lora --model Qwen/Qwen2.5-7B --seed 42 --grad_checkpointing

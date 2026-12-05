@@ -10,7 +10,7 @@ uv venv --python 3.12 .venv && source .venv/bin/activate
 uv pip install -r requirements.txt          # transformers>=4.56,<5
 pytest                                      # all tests run offline on tiny models
 ```
-CURC Alpine: see `notes/cluster_howto.md`, then `bash scripts/curc/setup_env.sh` and
+CURC Alpine: see `scripts/curc/README.md`, then `bash scripts/curc/setup_env.sh` and
 `bash scripts/curc/download_models.sh`.
 
 ## Rules the code enforces
@@ -54,11 +54,11 @@ bash scripts/run_encoders.sh e7       # E7: learning curve on BEST1 with 25% and
 Each run takes one to three minutes on a slice. roberta-large at lr 2e-5 is unstable (one of three seeds collapsed);
 `E1b` (roberta-large, lr 1e-5) is the documented variant. Seeds are never dropped because of a dev score.
 `E1b` was launched by hand (it has no step in the script): `sbatch --time=00:45:00 $OPTS_LARGE scripts/curc/train_encoder.slurm --model roberta-large --seed 42 --exp E1b --lr 1e-5`, for seeds 42, 43 and 44.
-Results are appended to `results/log/darshil.jsonl` on the cluster; copy that file and `results/runs/` back with `scp`.
+Results are appended to `results/log/darshil.jsonl` (the log of the team member who ran them) on the cluster; copy that file and `results/runs/` back with `scp`.
 
 ## Joint decoding, ensembling, tables
 `python -m dico.decode --run results/runs/<exp_id>`; `dico/ensemble.py`; `dico/analysis/make_tables.py`
-(see `PLAN.md` for the run-output contract).
+(see the README for the run-output contract and the commands).
 
 ## Fresh-clone check
-_To be completed after the results freeze (D5.1): clone, install, run one config, compare to the log._
+A fresh clone of this repository with the environment above passes the test suite. It also reproduces the logged dev scores of the final system with the official scorer, and rebuilds the final ensemble's `dev.csv` byte for byte from the committed member probabilities. The commands are in the README, under "Verify the results".

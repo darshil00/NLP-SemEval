@@ -1,7 +1,5 @@
 """Pick the best encoders from finished runs by VALIDATION weighted F1 (never dev).
 
-Owner: Darshil (R1).
-
     python -m dico.pick_best --exp E1 --seed 42 --top 2
 
 Reads results/runs/<exp>_*_s<seed>/config.json (written by dico.train) and prints a table plus

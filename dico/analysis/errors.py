@@ -1,4 +1,4 @@
-"""Error analysis for one run (C3). Post-hoc only: it reads dev gold labels to describe
+"""Error analysis for one run. Post-hoc only: it reads dev gold labels to describe
 errors, and nothing here feeds back into training, tuning or model selection.
 
     python -m dico.analysis.errors --run results/runs/E0_lexical_lr_s42 [--decoding joint]

@@ -1,5 +1,5 @@
 #!/bin/bash
-# C1 (Darshil): one encoder fine-tuning run on CURC Alpine. Submit from the repo root. All
+# One encoder fine-tuning run on CURC Alpine. Submit from the repo root. All
 # arguments go straight to dico.train:
 #   sbatch scripts/curc/train_encoder.slurm --model microsoft/deberta-v3-base --seed 42 --exp E1
 #   sbatch scripts/curc/train_encoder.slurm --model roberta-base --seed 42 --exp E3 --consistency_loss 0.5

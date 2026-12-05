@@ -1,7 +1,5 @@
 """Probability-averaging ensemble (experiment E5).
 
-Owner: Aditya (C3).
-
 Weights are chosen on the grouped validation split only (val_probs.npy of each member,
 scored against grouped-val labels). Dev labels are never loaded: dev rows come from
 dico.data.load_dev_unlabeled. The chosen weights are applied to dev_probs.npy, and the
